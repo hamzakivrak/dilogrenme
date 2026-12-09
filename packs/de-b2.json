@@ -1,0 +1,456 @@
+{
+"lang":"de",
+"level":"B2",
+"cards":[
+[
+"die Herausforderung",
+"zorluk / meydan okuma",
+"isim",
+"Çoğul: die Herausforderungen",
+"Der neue Job ist eine große Herausforderung.",
+"Yeni iş büyük bir zorluk.",
+"Herausforderung"
+],
+[
+"die Verhandlung",
+"müzakere",
+"isim",
+"Çoğul: die Verhandlungen",
+"Die Verhandlungen dauern noch an.",
+"Müzakereler hâlâ sürüyor.",
+"Verhandlungen"
+],
+[
+"die Auswirkung",
+"etki / sonuç",
+"isim",
+"Çoğul: die Auswirkungen",
+"Die Auswirkungen des Klimawandels sind spürbar.",
+"İklim değişikliğinin etkileri hissediliyor.",
+"Auswirkungen"
+],
+[
+"der Zusammenhang",
+"bağlantı / ilişki",
+"isim",
+"Çoğul: die Zusammenhänge",
+"Es gibt einen Zusammenhang zwischen Schlaf und Leistung.",
+"Uyku ile performans arasında bir bağlantı var.",
+"Zusammenhang"
+],
+[
+"die Voraussetzung",
+"ön koşul",
+"isim",
+"Çoğul: die Voraussetzungen",
+"Gute Deutschkenntnisse sind eine Voraussetzung.",
+"İyi Almanca bilgisi bir ön koşuldur.",
+"Voraussetzung"
+],
+[
+"die Entwicklung",
+"gelişme / gelişim",
+"isim",
+"Çoğul: die Entwicklungen",
+"Die Entwicklung verläuft sehr positiv.",
+"Gelişme çok olumlu ilerliyor.",
+"Entwicklung"
+],
+[
+"das Ergebnis",
+"sonuç",
+"isim",
+"Çoğul: die Ergebnisse",
+"Das Ergebnis hat uns überrascht.",
+"Sonuç bizi şaşırttı.",
+"Ergebnis"
+],
+[
+"der Zweifel",
+"şüphe",
+"isim",
+"Çoğul: die Zweifel",
+"Ich habe Zweifel an diesem Plan.",
+"Bu plandan şüphem var.",
+"Zweifel"
+],
+[
+"die Bedingung",
+"koşul / şart",
+"isim",
+"Çoğul: die Bedingungen",
+"Die Bedingungen sind für alle gleich.",
+"Koşullar herkes için aynı.",
+"Bedingungen"
+],
+[
+"der Einfluss",
+"etki / nüfuz",
+"isim",
+"Çoğul: die Einflüsse",
+"Medien haben großen Einfluss auf Jugendliche.",
+"Medyanın gençler üzerinde büyük etkisi var.",
+"Einfluss"
+],
+[
+"die Ursache",
+"sebep / neden",
+"isim",
+"Çoğul: die Ursachen",
+"Die Ursache des Problems ist unklar.",
+"Sorunun nedeni belirsiz.",
+"Ursache"
+],
+[
+"die Lösung",
+"çözüm",
+"isim",
+"Çoğul: die Lösungen",
+"Wir suchen nach einer Lösung.",
+"Bir çözüm arıyoruz.",
+"Lösung"
+],
+[
+"der Anspruch",
+"hak / talep",
+"isim",
+"Çoğul: die Ansprüche",
+"Er hat Anspruch auf Urlaub.",
+"İzin hakkı var.",
+"Anspruch"
+],
+[
+"die Maßnahme",
+"önlem / tedbir",
+"isim",
+"Çoğul: die Maßnahmen",
+"Die Regierung plant neue Maßnahmen.",
+"Hükümet yeni önlemler planlıyor.",
+"Maßnahmen"
+],
+[
+"die Beziehung",
+"ilişki",
+"isim",
+"Çoğul: die Beziehungen",
+"Die Beziehung zu meinen Kollegen ist gut.",
+"İş arkadaşlarımla ilişkim iyi.",
+"Beziehung"
+],
+[
+"der Fortschritt",
+"ilerleme",
+"isim",
+"Çoğul: die Fortschritte",
+"Du machst große Fortschritte.",
+"Büyük ilerleme kaydediyorsun.",
+"Fortschritte"
+],
+[
+"die Vorsicht",
+"dikkat / ihtiyat",
+"isim",
+"Çoğulu yok",
+"Vorsicht ist besser als Nachsicht.",
+"İhtiyat, hoşgörüden iyidir.",
+"Vorsicht"
+],
+[
+"der Eindruck",
+"izlenim",
+"isim",
+"Çoğul: die Eindrücke",
+"Er hat einen guten Eindruck gemacht.",
+"İyi bir izlenim bıraktı.",
+"Eindruck"
+],
+[
+"der Vorteil",
+"avantaj",
+"isim",
+"Çoğul: die Vorteile",
+"Der größte Vorteil ist die Flexibilität.",
+"En büyük avantaj esnekliktir.",
+"Vorteil"
+],
+[
+"der Nachteil",
+"dezavantaj",
+"isim",
+"Çoğul: die Nachteile",
+"Ein Nachteil ist der hohe Preis.",
+"Bir dezavantaj yüksek fiyattır.",
+"Nachteil"
+],
+[
+"berücksichtigen",
+"dikkate almak",
+"fiil",
+"ich berücksichtige · Perfekt: hat berücksichtigt",
+"Wir müssen alle Faktoren berücksichtigen.",
+"Tüm etkenleri dikkate almalıyız.",
+"berücksichtigen"
+],
+[
+"beeinflussen",
+"etkilemek",
+"fiil",
+"ich beeinflusse · Perfekt: hat beeinflusst",
+"Das Wetter beeinflusst meine Laune.",
+"Hava durumu ruh halimi etkiliyor.",
+"beeinflusst"
+],
+[
+"bestätigen",
+"onaylamak",
+"fiil",
+"ich bestätige · Perfekt: hat bestätigt",
+"Bitte bestätigen Sie den Termin.",
+"Lütfen randevuyu onaylayın.",
+"bestätigen"
+],
+[
+"betonen",
+"vurgulamak",
+"fiil",
+"ich betone · Perfekt: hat betont",
+"Der Redner betonte die Bedeutung der Bildung.",
+"Konuşmacı eğitimin önemini vurguladı.",
+"betonte"
+],
+[
+"vermuten",
+"tahmin etmek / sanmak",
+"fiil",
+"ich vermute · Perfekt: hat vermutet",
+"Ich vermute, dass er recht hat.",
+"Sanırım haklı.",
+"vermute"
+],
+[
+"ablehnen",
+"reddetmek",
+"fiil (ayrılabilen)",
+"ich lehne ab · Perfekt: hat abgelehnt",
+"Sie lehnte das Angebot ab.",
+"O teklifi reddetti.",
+"lehnte"
+],
+[
+"zustimmen",
+"katılmak / onaylamak",
+"fiil (ayrılabilen, +Dativ)",
+"ich stimme zu · Perfekt: hat zugestimmt",
+"Ich stimme dir völlig zu.",
+"Sana tamamen katılıyorum.",
+"stimme"
+],
+[
+"verzichten",
+"vazgeçmek (auf + Akk.)",
+"fiil",
+"ich verzichte · Perfekt: hat verzichtet",
+"Ich verzichte auf Zucker.",
+"Şekerden vazgeçiyorum.",
+"verzichte"
+],
+[
+"unterscheiden",
+"ayırt etmek",
+"fiil",
+"ich unterscheide · Perfekt: hat unterschieden",
+"Man muss zwischen Fakten und Meinungen unterscheiden.",
+"Gerçekler ile görüşler arasında ayrım yapmak gerekir.",
+"unterscheiden"
+],
+[
+"durchführen",
+"gerçekleştirmek / uygulamak",
+"fiil (ayrılabilen)",
+"ich führe durch · Perfekt: hat durchgeführt",
+"Wir führen eine Umfrage durch.",
+"Bir anket gerçekleştiriyoruz.",
+"führen"
+],
+[
+"entwickeln",
+"geliştirmek",
+"fiil",
+"ich entwickle · Perfekt: hat entwickelt",
+"Die Firma entwickelt eine neue App.",
+"Şirket yeni bir uygulama geliştiriyor.",
+"entwickelt"
+],
+[
+"beurteilen",
+"değerlendirmek",
+"fiil",
+"ich beurteile · Perfekt: hat beurteilt",
+"Es ist schwer, die Lage zu beurteilen.",
+"Durumu değerlendirmek zor.",
+"beurteilen"
+],
+[
+"bewältigen",
+"üstesinden gelmek",
+"fiil",
+"ich bewältige · Perfekt: hat bewältigt",
+"Sie bewältigt den Stress sehr gut.",
+"O stresin üstesinden çok iyi geliyor.",
+"bewältigt"
+],
+[
+"sich auswirken",
+"etki etmek (auf + Akk.)",
+"fiil (ayrılabilen, dönüşlü)",
+"es wirkt sich aus · Perfekt: hat sich ausgewirkt",
+"Das wirkt sich positiv auf die Gesundheit aus.",
+"Bu sağlığa olumlu etki ediyor.",
+"wirkt"
+],
+[
+"hinweisen",
+"dikkat çekmek (auf + Akk.)",
+"fiil (ayrılabilen)",
+"ich weise hin · Perfekt: hat hingewiesen",
+"Ich möchte auf einen Fehler hinweisen.",
+"Bir hataya dikkat çekmek istiyorum.",
+"hinweisen"
+],
+[
+"beitragen",
+"katkıda bulunmak (zu + Dat.)",
+"fiil (ayrılabilen)",
+"er trägt bei · Perfekt: hat beigetragen",
+"Sport trägt zur Gesundheit bei.",
+"Spor sağlığa katkıda bulunur.",
+"trägt"
+],
+[
+"sich beschweren",
+"şikâyet etmek (über + Akk.)",
+"fiil (dönüşlü)",
+"ich beschwere mich · Perfekt: hat sich beschwert",
+"Er beschwert sich über den Service.",
+"Hizmetten şikâyet ediyor.",
+"beschwert"
+],
+[
+"versäumen",
+"kaçırmak / ihmal etmek",
+"fiil",
+"ich versäume · Perfekt: hat versäumt",
+"Ich habe den Zug versäumt.",
+"Treni kaçırdım.",
+"versäumt"
+],
+[
+"dennoch",
+"yine de",
+"zarf",
+"",
+"Es war schwierig, dennoch haben wir es geschafft.",
+"Zordu, yine de başardık.",
+"dennoch"
+],
+[
+"allerdings",
+"ancak / gerçi",
+"zarf",
+"",
+"Das stimmt, allerdings gibt es Ausnahmen.",
+"Doğru, ancak istisnalar var.",
+"allerdings"
+],
+[
+"folglich",
+"dolayısıyla",
+"zarf",
+"",
+"Er war krank, folglich fehlte er.",
+"Hastaydı, dolayısıyla gelmedi.",
+"folglich"
+],
+[
+"insbesondere",
+"özellikle",
+"zarf",
+"",
+"Insbesondere Jugendliche sind betroffen.",
+"Özellikle gençler etkileniyor.",
+"Insbesondere"
+],
+[
+"zumindest",
+"en azından",
+"zarf",
+"",
+"Du solltest zumindest anrufen.",
+"En azından aramalısın.",
+"zumindest"
+],
+[
+"vorübergehend",
+"geçici olarak",
+"sıfat / zarf",
+"",
+"Das Büro ist vorübergehend geschlossen.",
+"Ofis geçici olarak kapalı.",
+"vorübergehend"
+],
+[
+"erheblich",
+"önemli ölçüde / hatırı sayılır",
+"sıfat",
+"",
+"Die Kosten sind erheblich gestiegen.",
+"Maliyetler önemli ölçüde arttı.",
+"erheblich"
+],
+[
+"unabhängig",
+"bağımsız",
+"sıfat",
+"Karşıtı: abhängig",
+"Sie lebt unabhängig von ihren Eltern.",
+"Ailesinden bağımsız yaşıyor.",
+"unabhängig"
+],
+[
+"angemessen",
+"uygun / makul",
+"sıfat",
+"",
+"Der Preis ist angemessen.",
+"Fiyat makul.",
+"angemessen"
+],
+[
+"umstritten",
+"tartışmalı",
+"sıfat",
+"",
+"Das Gesetz ist sehr umstritten.",
+"Yasa çok tartışmalı.",
+"umstritten"
+],
+[
+"ausdrücklich",
+"açıkça / özellikle",
+"sıfat / zarf",
+"",
+"Er hat das ausdrücklich verboten.",
+"Bunu açıkça yasakladı.",
+"ausdrücklich"
+],
+[
+"bezüglich",
+"... ile ilgili (+Genitiv)",
+"edat",
+"",
+"Bezüglich Ihrer Anfrage melde ich mich morgen.",
+"Talebinizle ilgili yarın dönüş yapacağım.",
+"Bezüglich"
+]
+]
+}

@@ -1,22 +1,26 @@
 {
   "name": "AI Dil Asistanı Pro",
   "short_name": "Dil AI",
+  "description": "Yapay zeka destekli dil öğrenme: hikaye, analiz, kelime kartları ve sınav hazırlığı",
+  "lang": "tr",
   "start_url": ".",
+  "scope": ".",
   "display": "standalone",
-  "background_color": "#121212",
-  "theme_color": "#bb86fc",
+  "orientation": "portrait",
+  "background_color": "#0f1115",
+  "theme_color": "#0f1115",
   "icons": [
     {
       "src": "icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     },
     {
       "src": "icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

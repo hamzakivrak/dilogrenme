@@ -1,0 +1,429 @@
+{
+"lang":"en",
+"level":"B1",
+"cards":[
+[
+"experience",
+"deneyim / tecrübe",
+"noun",
+"Sayılamaz isim (iş tecrübesi)",
+"She has a lot of experience in marketing.",
+"Pazarlamada çok tecrübesi var.",
+"experience"
+],
+[
+"opinion",
+"görüş / fikir",
+"noun",
+"In my opinion = bence",
+"In my opinion, the plan is good.",
+"Bence plan iyi.",
+"opinion"
+],
+[
+"decision",
+"karar",
+"noun",
+"make a decision = karar vermek",
+"It was a difficult decision.",
+"Zor bir karardı.",
+"decision"
+],
+[
+"advice",
+"tavsiye",
+"noun",
+"Sayılamaz isim (an advice denmez)",
+"Can you give me some advice?",
+"Bana biraz tavsiye verebilir misin?",
+"advice"
+],
+[
+"environment",
+"çevre",
+"noun",
+"Çoğul nadir",
+"We must protect the environment.",
+"Çevreyi korumalıyız.",
+"environment"
+],
+[
+"society",
+"toplum",
+"noun",
+"Çoğul: societies",
+"Society is changing very fast.",
+"Toplum çok hızlı değişiyor.",
+"Society"
+],
+[
+"career",
+"kariyer",
+"noun",
+"Çoğul: careers",
+"He wants a career in medicine.",
+"Tıpta kariyer yapmak istiyor.",
+"career"
+],
+[
+"salary",
+"maaş",
+"noun",
+"Çoğul: salaries",
+"The salary is quite good.",
+"Maaş oldukça iyi.",
+"salary"
+],
+[
+"application",
+"başvuru",
+"noun",
+"Çoğul: applications",
+"I sent my application yesterday.",
+"Başvurumu dün gönderdim.",
+"application"
+],
+[
+"colleague",
+"iş arkadaşı",
+"noun",
+"Çoğul: colleagues",
+"My colleagues are very helpful.",
+"İş arkadaşlarım çok yardımsever.",
+"colleagues"
+],
+[
+"goal",
+"hedef",
+"noun",
+"Çoğul: goals",
+"My goal is to speak fluently.",
+"Hedefim akıcı konuşmak.",
+"goal"
+],
+[
+"chance",
+"şans / fırsat",
+"noun",
+"Çoğul: chances",
+"Give me a chance to explain.",
+"Açıklama fırsatı ver bana.",
+"chance"
+],
+[
+"difference",
+"fark",
+"noun",
+"Çoğul: differences",
+"What is the difference between them?",
+"Aralarındaki fark nedir?",
+"difference"
+],
+[
+"mistake",
+"hata",
+"noun",
+"make a mistake = hata yapmak",
+"Everyone makes mistakes.",
+"Herkes hata yapar.",
+"mistakes"
+],
+[
+"suggest",
+"önermek",
+"verb",
+"suggests · geçmiş: suggested · -ing alır",
+"I suggest taking a taxi.",
+"Taksiyle gitmeyi öneriyorum.",
+"suggest"
+],
+[
+"explain",
+"açıklamak",
+"verb",
+"explains · geçmiş: explained",
+"Could you explain this word?",
+"Bu kelimeyi açıklar mısın?",
+"explain"
+],
+[
+"recommend",
+"tavsiye etmek",
+"verb",
+"recommends · geçmiş: recommended",
+"I recommend this restaurant.",
+"Bu restoranı tavsiye ederim.",
+"recommend"
+],
+[
+"decide",
+"karar vermek",
+"verb",
+"decides · geçmiş: decided",
+"We decided to move to Izmir.",
+"İzmir'e taşınmaya karar verdik.",
+"decided"
+],
+[
+"improve",
+"geliştirmek / iyileşmek",
+"verb",
+"improves · geçmiş: improved",
+"I want to improve my English.",
+"İngilizcemi geliştirmek istiyorum.",
+"improve"
+],
+[
+"avoid",
+"kaçınmak",
+"verb",
+"avoids · -ing alır",
+"Try to avoid junk food.",
+"Abur cubura kaçınmaya çalış.",
+"avoid"
+],
+[
+"manage",
+"başarmak / yönetmek",
+"verb",
+"manages · manage to + fiil",
+"She managed to finish on time.",
+"Zamanında bitirmeyi başardı.",
+"managed"
+],
+[
+"realise",
+"fark etmek",
+"verb",
+"realises · geçmiş: realised (ABD: realize)",
+"I realised I had forgotten my wallet.",
+"Cüzdanımı unuttuğumu fark ettim.",
+"realised"
+],
+[
+"expect",
+"beklemek / ummak",
+"verb",
+"expects · geçmiş: expected",
+"I expect a quick answer.",
+"Hızlı bir cevap bekliyorum.",
+"expect"
+],
+[
+"promise",
+"söz vermek",
+"verb",
+"promises · geçmiş: promised",
+"He promised to call me.",
+"Beni arayacağına söz verdi.",
+"promised"
+],
+[
+"refuse",
+"reddetmek",
+"verb",
+"refuses · geçmiş: refused",
+"She refused the offer.",
+"O teklifi reddetti.",
+"refused"
+],
+[
+"spend",
+"harcamak / geçirmek",
+"verb",
+"spends · geçmiş: spent · pp: spent",
+"I spend too much money on coffee.",
+"Kahveye çok para harcıyorum.",
+"spend"
+],
+[
+"take part",
+"katılmak (in)",
+"phrasal verb",
+"takes part · geçmiş: took part",
+"Many people took part in the race.",
+"Birçok kişi yarışa katıldı.",
+"took part"
+],
+[
+"give up",
+"vazgeçmek",
+"phrasal verb",
+"gives up · geçmiş: gave up",
+"Don't give up!",
+"Vazgeçme!",
+"give up"
+],
+[
+"look forward to",
+"dört gözle beklemek",
+"phrasal verb",
+"Ardından -ing gelir",
+"I look forward to meeting you.",
+"Seninle tanışmayı dört gözle bekliyorum.",
+"look forward to"
+],
+[
+"find out",
+"öğrenmek / keşfetmek",
+"phrasal verb",
+"finds out · geçmiş: found out",
+"I found out the truth.",
+"Gerçeği öğrendim.",
+"found out"
+],
+[
+"get on",
+"geçinmek",
+"phrasal verb",
+"get on with + kişi",
+"I get on well with my neighbours.",
+"Komşularımla iyi geçiniyorum.",
+"get on"
+],
+[
+"although",
+"-e rağmen",
+"conjunction",
+"Ardından tam cümle gelir",
+"Although it was raining, we went out.",
+"Yağmur yağmasına rağmen dışarı çıktık.",
+"Although"
+],
+[
+"however",
+"ancak / fakat",
+"adverb",
+"Genelde virgülle ayrılır",
+"The plan is good. However, it is expensive.",
+"Plan iyi. Ancak pahalı.",
+"However"
+],
+[
+"therefore",
+"bu yüzden / dolayısıyla",
+"adverb",
+"Resmî yazıda sık kullanılır",
+"He was ill. Therefore, he stayed home.",
+"Hastaydı. Bu yüzden evde kaldı.",
+"Therefore"
+],
+[
+"actually",
+"aslında",
+"adverb",
+"Dikkat: \"şu anda\" demek değildir",
+"Actually, I prefer tea.",
+"Aslında çayı tercih ederim.",
+"Actually"
+],
+[
+"probably",
+"muhtemelen",
+"adverb",
+"Fiilden önce gelir",
+"It will probably rain tomorrow.",
+"Yarın muhtemelen yağmur yağacak.",
+"probably"
+],
+[
+"quite",
+"oldukça",
+"adverb",
+"",
+"The film was quite long.",
+"Film oldukça uzundu.",
+"quite"
+],
+[
+"suddenly",
+"aniden",
+"adverb",
+"",
+"Suddenly, the lights went out.",
+"Aniden ışıklar söndü.",
+"Suddenly"
+],
+[
+"finally",
+"sonunda",
+"adverb",
+"",
+"Finally, we found the hotel.",
+"Sonunda oteli bulduk.",
+"Finally"
+],
+[
+"independent",
+"bağımsız",
+"adjective",
+"Karşıtı: dependent",
+"She is a very independent person.",
+"O çok bağımsız biri.",
+"independent"
+],
+[
+"reliable",
+"güvenilir",
+"adjective",
+"Karşıtı: unreliable",
+"He is a reliable colleague.",
+"O güvenilir bir iş arkadaşı.",
+"reliable"
+],
+[
+"available",
+"müsait / mevcut",
+"adjective",
+"",
+"Is this room available?",
+"Bu oda müsait mi?",
+"available"
+],
+[
+"necessary",
+"gerekli",
+"adjective",
+"Karşıtı: unnecessary",
+"It is necessary to book a table.",
+"Masa ayırtmak gerekli.",
+"necessary"
+],
+[
+"dangerous",
+"tehlikeli",
+"adjective",
+"Karşıtı: safe",
+"The road is dangerous at night.",
+"Yol geceleri tehlikeli.",
+"dangerous"
+],
+[
+"polite",
+"kibar",
+"adjective",
+"Karşıtı: rude",
+"The waiter was very polite.",
+"Garson çok kibardı.",
+"polite"
+],
+[
+"used to",
+"eskiden -erdi",
+"semi-modal",
+"Geçmiş alışkanlık: used to + fiil",
+"I used to play football every day.",
+"Eskiden her gün futbol oynardım.",
+"used to"
+],
+[
+"enough",
+"yeterli",
+"adverb / determiner",
+"Sıfattan sonra, isimden önce gelir",
+"I do not have enough time.",
+"Yeterli vaktim yok.",
+"enough"
+]
+]
+}

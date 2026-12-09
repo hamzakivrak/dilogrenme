@@ -8,17 +8,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>AI Dil Asistanı Pro</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#121212">
+    <meta name="theme-color" content="#0f1115">
     <link rel="stylesheet" href="style.css?v=21">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="extras.css?v=1">
+    <link rel="stylesheet" href="pro.css?v=1">
 </head>
 <body>
 
     <div id="selection-tooltip" class="selection-tooltip hidden">Çevriliyor...</div>
 
     <main id="app-content">
-        <section id="tab-studio" class="tab-section active">
+        <section id="tab-today" class="tab-section active"></section>
+
+        <section id="tab-studio" class="tab-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <h2 style="margin: 0;"><i class="fa-solid fa-pen-nib"></i> Stüdyo</h2>
                 <button id="btn-open-guide" style="background: none; border: none; color: var(--primary-color); font-size: 24px; cursor: pointer;" title="Nasıl Kullanılır?"><i class="fa-solid fa-circle-question"></i></button>
@@ -206,6 +209,8 @@
                 <div class="setting-item">
                     <div class="setting-info"><strong>Görünüm</strong><span>Tema Seçimi</span></div>
                     <select id="theme-select" class="styled-select">
+                        <option value="theme-pro">Pro (Koyu)</option>
+                        <option value="theme-pro-light">Pro (Açık)</option>
                         <option value="">Gece (Koyu Mor)</option>
                         <option value="theme-light">Gündüz (Beyaz)</option>
                         <option value="theme-ice">Buz Mavisi (Ferah)</option>
@@ -227,7 +232,8 @@
     </main>
 
     <nav class="bottom-nav">
-        <button class="nav-btn active" data-target="tab-studio"><i class="fa-solid fa-book-open"></i><span>Stüdyo</span></button>
+        <button class="nav-btn active" data-target="tab-today"><i class="fa-solid fa-house"></i><span>Bugün</span></button>
+        <button class="nav-btn" data-target="tab-studio"><i class="fa-solid fa-book-open"></i><span>Stüdyo</span></button>
         <button class="nav-btn" data-target="tab-lab"><i class="fa-solid fa-flask"></i><span>Lab</span></button>
         <button class="nav-btn" data-target="tab-vocab"><i class="fa-solid fa-star"></i><span>Havuz</span></button>
         <button class="nav-btn" data-target="tab-settings"><i class="fa-solid fa-gear"></i><span>Ayarlar</span></button>
@@ -356,6 +362,7 @@
 
     <script src="app.js"></script>
     <script src="extras.js?v=1"></script>
+    <script src="pro.js?v=1"></script>
     <script>
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });

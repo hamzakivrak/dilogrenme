@@ -1,7 +1,18 @@
-const CACHE_NAME = 'dil-ai-v5';
+const CACHE_NAME = 'dil-ai-v6';
+
+// Çekirdek dosyalar: ilk kurulumda önbelleğe alınır, böylece uygulama çevrimdışı da açılır.
+const CORE = [
+    './', 'index.html', 'style.css', 'extras.css', 'pro.css',
+    'app.js', 'extras.js', 'pro.js', 'manifest.json', 'icon-192.png'
+];
 
 self.addEventListener('install', (event) => {
-    self.skipWaiting();
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) =>
+            // Tek bir dosya hata verse bile kurulum bozulmasın
+            Promise.all(CORE.map((u) => cache.add(u).catch(() => null)))
+        ).then(() => self.skipWaiting())
+    );
 });
 
 self.addEventListener('activate', (event) => {
@@ -18,7 +29,7 @@ self.addEventListener('activate', (event) => {
     );
 });
 
-// AĞ-ÖNCELİKLİ (Network-First) STRATEJİ: Her zaman en güncel kodu çeker!
+// AĞ-ÖNCELİKLİ (Network-First) STRATEJİ: Her zaman en güncel kodu çeker, internet yoksa önbelleği kullanır.
 self.addEventListener('fetch', (event) => {
     const req = event.request;
     // Sadece GET istekleri; Gemini API (POST) ve diğer API çağrıları SW'ye hiç girmesin
@@ -32,7 +43,8 @@ self.addEventListener('fetch', (event) => {
             }
             return response;
         }).catch(() => {
-            return caches.match(req); // Sadece internet yoksa hafızadan kullan
+            // Sadece internet yoksa hafızadan kullan (?v=21 gibi sürüm eklerini yok say)
+            return caches.match(req, { ignoreSearch: true });
         })
     );
 });

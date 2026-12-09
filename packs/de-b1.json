@@ -1,0 +1,456 @@
+{
+"lang":"de",
+"level":"B1",
+"cards":[
+[
+"die Erfahrung",
+"tecrübe / deneyim",
+"isim",
+"Çoğul: die Erfahrungen",
+"Ich habe viel Erfahrung im Verkauf.",
+"Satışta çok tecrübem var.",
+"Erfahrung"
+],
+[
+"die Meinung",
+"görüş / fikir",
+"isim",
+"Çoğul: die Meinungen",
+"Meiner Meinung nach ist das richtig.",
+"Bence bu doğru.",
+"Meinung"
+],
+[
+"die Entscheidung",
+"karar",
+"isim",
+"Çoğul: die Entscheidungen",
+"Das war keine leichte Entscheidung.",
+"Bu kolay bir karar değildi.",
+"Entscheidung"
+],
+[
+"der Vorschlag",
+"öneri",
+"isim",
+"Çoğul: die Vorschläge",
+"Ich habe einen Vorschlag.",
+"Bir önerim var.",
+"Vorschlag"
+],
+[
+"die Bewerbung",
+"iş başvurusu",
+"isim",
+"Çoğul: die Bewerbungen",
+"Ich schreibe heute meine Bewerbung.",
+"Bugün başvuru yazımı yazıyorum.",
+"Bewerbung"
+],
+[
+"das Unternehmen",
+"şirket / girişim",
+"isim",
+"Çoğul: die Unternehmen",
+"Das Unternehmen sucht neue Mitarbeiter.",
+"Şirket yeni çalışanlar arıyor.",
+"Unternehmen"
+],
+[
+"der Mitarbeiter",
+"çalışan",
+"isim",
+"Çoğul: die Mitarbeiter · dişil: die Mitarbeiterin",
+"Der Mitarbeiter hat sehr gut gearbeitet.",
+"Çalışan çok iyi çalıştı.",
+"Mitarbeiter"
+],
+[
+"die Besprechung",
+"toplantı",
+"isim",
+"Çoğul: die Besprechungen",
+"Die Besprechung dauert eine Stunde.",
+"Toplantı bir saat sürüyor.",
+"Besprechung"
+],
+[
+"die Gesellschaft",
+"toplum / şirket",
+"isim",
+"Çoğul: die Gesellschaften",
+"Die Gesellschaft verändert sich schnell.",
+"Toplum hızlı değişiyor.",
+"Gesellschaft"
+],
+[
+"die Umwelt",
+"çevre",
+"isim",
+"Çoğulu yok",
+"Wir müssen die Umwelt schützen.",
+"Çevreyi korumalıyız.",
+"Umwelt"
+],
+[
+"der Verkehr",
+"trafik",
+"isim",
+"Çoğulu yok",
+"Im Verkehr gibt es oft Stau.",
+"Trafikte sık sık sıkışıklık oluyor.",
+"Verkehr"
+],
+[
+"die Ausbildung",
+"meslek eğitimi",
+"isim",
+"Çoğul: die Ausbildungen",
+"Sie macht eine Ausbildung zur Krankenschwester.",
+"O hemşirelik eğitimi alıyor.",
+"Ausbildung"
+],
+[
+"die Prüfung",
+"sınav",
+"isim",
+"Çoğul: die Prüfungen",
+"Die Prüfung findet nächste Woche statt.",
+"Sınav gelecek hafta yapılacak.",
+"Prüfung"
+],
+[
+"die Nachricht",
+"haber / mesaj",
+"isim",
+"Çoğul: die Nachrichten",
+"Ich habe deine Nachricht gelesen.",
+"Mesajını okudum.",
+"Nachricht"
+],
+[
+"die Möglichkeit",
+"olanak / ihtimal",
+"isim",
+"Çoğul: die Möglichkeiten",
+"Es gibt mehrere Möglichkeiten.",
+"Birkaç olasılık var.",
+"Möglichkeit"
+],
+[
+"der Unterschied",
+"fark",
+"isim",
+"Çoğul: die Unterschiede",
+"Was ist der Unterschied?",
+"Fark nedir?",
+"Unterschied"
+],
+[
+"die Veränderung",
+"değişim",
+"isim",
+"Çoğul: die Veränderungen",
+"Die Veränderung hat uns gutgetan.",
+"Değişim bize iyi geldi.",
+"Veränderung"
+],
+[
+"das Ziel",
+"hedef / amaç",
+"isim",
+"Çoğul: die Ziele",
+"Mein Ziel ist das B2-Zertifikat.",
+"Hedefim B2 sertifikası.",
+"Ziel"
+],
+[
+"die Verantwortung",
+"sorumluluk",
+"isim",
+"Genelde tekil",
+"Er übernimmt die Verantwortung.",
+"O sorumluluğu üstleniyor.",
+"Verantwortung"
+],
+[
+"die Wirtschaft",
+"ekonomi",
+"isim",
+"Genelde tekil",
+"Die Wirtschaft wächst langsam.",
+"Ekonomi yavaş büyüyor.",
+"Wirtschaft"
+],
+[
+"sich entscheiden",
+"karar vermek (für + Akk.)",
+"fiil (dönüşlü)",
+"ich entscheide mich · Perfekt: hat sich entschieden",
+"Ich habe mich für den Job entschieden.",
+"Bu işi seçmeye karar verdim.",
+"entschieden"
+],
+[
+"sich bewerben",
+"başvurmak (bei/um)",
+"fiil (dönüşlü)",
+"ich bewerbe mich · Perfekt: hat sich beworben",
+"Ich bewerbe mich bei einer Bank.",
+"Bir bankaya başvuruyorum.",
+"bewerbe"
+],
+[
+"vorschlagen",
+"önermek",
+"fiil (ayrılabilen)",
+"ich schlage vor, er schlägt vor · Perfekt: hat vorgeschlagen",
+"Ich schlage vor, dass wir früher beginnen.",
+"Daha erken başlamayı öneriyorum.",
+"schlage"
+],
+[
+"erklären",
+"açıklamak",
+"fiil",
+"ich erkläre · Perfekt: hat erklärt",
+"Kannst du mir das bitte erklären?",
+"Bunu bana açıklar mısın?",
+"erklären"
+],
+[
+"empfehlen",
+"tavsiye etmek",
+"fiil",
+"ich empfehle, er empfiehlt · Perfekt: hat empfohlen",
+"Ich empfehle dir diesen Film.",
+"Sana bu filmi tavsiye ederim.",
+"empfehle"
+],
+[
+"erwarten",
+"beklemek / ummak",
+"fiil",
+"ich erwarte · Perfekt: hat erwartet",
+"Ich erwarte eine schnelle Antwort.",
+"Hızlı bir cevap bekliyorum.",
+"erwarte"
+],
+[
+"vermeiden",
+"kaçınmak",
+"fiil",
+"ich vermeide · Perfekt: hat vermieden",
+"Wir sollten Stress vermeiden.",
+"Stresten kaçınmalıyız.",
+"vermeiden"
+],
+[
+"verbessern",
+"geliştirmek / iyileştirmek",
+"fiil",
+"ich verbessere · Perfekt: hat verbessert",
+"Ich möchte mein Deutsch verbessern.",
+"Almancamı geliştirmek istiyorum.",
+"verbessern"
+],
+[
+"teilnehmen",
+"katılmak (an + Dat.)",
+"fiil (ayrılabilen)",
+"ich nehme teil · Perfekt: hat teilgenommen",
+"Ich nehme am Kurs teil.",
+"Kursa katılıyorum.",
+"nehme"
+],
+[
+"sich interessieren",
+"ilgilenmek (für + Akk.)",
+"fiil (dönüşlü)",
+"ich interessiere mich · Perfekt: hat sich interessiert",
+"Ich interessiere mich für Geschichte.",
+"Tarihle ilgileniyorum.",
+"interessiere"
+],
+[
+"sich freuen",
+"sevinmek (auf / über)",
+"fiil (dönüşlü)",
+"ich freue mich · Perfekt: hat sich gefreut",
+"Ich freue mich auf den Urlaub.",
+"Tatili dört gözle bekliyorum.",
+"freue"
+],
+[
+"sich ärgern",
+"kızmak / sinirlenmek (über)",
+"fiil (dönüşlü)",
+"ich ärgere mich · Perfekt: hat sich geärgert",
+"Er ärgert sich über den Lärm.",
+"O gürültüye sinirleniyor.",
+"ärgert"
+],
+[
+"behaupten",
+"iddia etmek",
+"fiil",
+"ich behaupte · Perfekt: hat behauptet",
+"Er behauptet, nichts gewusst zu haben.",
+"Hiçbir şey bilmediğini iddia ediyor.",
+"behauptet"
+],
+[
+"bemerken",
+"fark etmek",
+"fiil",
+"ich bemerke · Perfekt: hat bemerkt",
+"Ich habe den Fehler nicht bemerkt.",
+"Hatayı fark etmedim.",
+"bemerkt"
+],
+[
+"anbieten",
+"teklif etmek / ikram etmek",
+"fiil (ayrılabilen)",
+"ich biete an · Perfekt: hat angeboten",
+"Die Firma bietet einen Kurs an.",
+"Şirket bir kurs sunuyor.",
+"bietet"
+],
+[
+"erreichen",
+"ulaşmak / başarmak",
+"fiil",
+"ich erreiche · Perfekt: hat erreicht",
+"Wir haben unser Ziel erreicht.",
+"Hedefimize ulaştık.",
+"erreicht"
+],
+[
+"ausgeben",
+"harcamak",
+"fiil (ayrılabilen)",
+"ich gebe aus, er gibt aus · Perfekt: hat ausgegeben",
+"Ich gebe zu viel Geld aus.",
+"Çok fazla para harcıyorum.",
+"gebe"
+],
+[
+"trotzdem",
+"buna rağmen",
+"zarf",
+"Fiil hemen ardından gelir",
+"Es regnet, trotzdem gehen wir spazieren.",
+"Yağmur yağıyor, yine de yürüyüşe çıkıyoruz.",
+"trotzdem"
+],
+[
+"außerdem",
+"ayrıca",
+"zarf",
+"",
+"Außerdem ist es sehr günstig.",
+"Ayrıca çok uygun fiyatlı.",
+"Außerdem"
+],
+[
+"obwohl",
+"-diği halde",
+"bağlaç",
+"Fiil cümlenin sonuna gider",
+"Er arbeitet, obwohl er krank ist.",
+"Hasta olduğu halde çalışıyor.",
+"obwohl"
+],
+[
+"damit",
+"-sin diye / ... amacıyla",
+"bağlaç",
+"Fiil cümlenin sonuna gider",
+"Ich spare Geld, damit ich reisen kann.",
+"Seyahat edebileyim diye para biriktiriyorum.",
+"damit"
+],
+[
+"schließlich",
+"sonunda / nihayetinde",
+"zarf",
+"",
+"Schließlich haben wir eine Lösung gefunden.",
+"Sonunda bir çözüm bulduk.",
+"Schließlich"
+],
+[
+"eigentlich",
+"aslında",
+"zarf",
+"",
+"Eigentlich wollte ich früher kommen.",
+"Aslında daha erken gelmek istemiştim.",
+"Eigentlich"
+],
+[
+"ziemlich",
+"oldukça",
+"zarf",
+"",
+"Der Film war ziemlich lang.",
+"Film oldukça uzundu.",
+"ziemlich"
+],
+[
+"wahrscheinlich",
+"muhtemelen",
+"zarf",
+"",
+"Er kommt wahrscheinlich später.",
+"O muhtemelen daha geç gelecek.",
+"wahrscheinlich"
+],
+[
+"offensichtlich",
+"açıkça / aşikâr",
+"sıfat / zarf",
+"",
+"Das ist offensichtlich ein Fehler.",
+"Bu açıkça bir hata.",
+"offensichtlich"
+],
+[
+"selbstständig",
+"bağımsız / serbest çalışan",
+"sıfat",
+"",
+"Sie arbeitet selbstständig.",
+"O serbest çalışıyor.",
+"selbstständig"
+],
+[
+"zuverlässig",
+"güvenilir",
+"sıfat",
+"Karşıtı: unzuverlässig",
+"Er ist ein zuverlässiger Kollege.",
+"O güvenilir bir iş arkadaşı.",
+"zuverlässiger"
+],
+[
+"gemeinsam",
+"birlikte / ortak",
+"sıfat / zarf",
+"",
+"Wir lösen das Problem gemeinsam.",
+"Sorunu birlikte çözüyoruz.",
+"gemeinsam"
+],
+[
+"bereits",
+"zaten / şimdiden",
+"zarf",
+"",
+"Ich habe bereits bezahlt.",
+"Zaten ödedim.",
+"bereits"
+]
+]
+}

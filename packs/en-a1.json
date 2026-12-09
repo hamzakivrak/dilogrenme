@@ -1,0 +1,472 @@
+{
+"lang":"en",
+"level":"A1",
+"cards":[
+[
+"water",
+"su",
+"noun",
+"Sayılamaz isim",
+"I drink water every day.",
+"Her gün su içerim.",
+"water"
+],
+[
+"house",
+"ev",
+"noun",
+"Çoğul: houses",
+"My house is near the park.",
+"Evim parkın yakınında.",
+"house"
+],
+[
+"family",
+"aile",
+"noun",
+"Çoğul: families",
+"I have a big family.",
+"Büyük bir ailem var.",
+"family"
+],
+[
+"friend",
+"arkadaş",
+"noun",
+"Çoğul: friends",
+"She is my best friend.",
+"O benim en iyi arkadaşım.",
+"friend"
+],
+[
+"school",
+"okul",
+"noun",
+"Çoğul: schools",
+"The school opens at eight.",
+"Okul sekizde açılır.",
+"school"
+],
+[
+"book",
+"kitap",
+"noun",
+"Çoğul: books",
+"I read a book every week.",
+"Her hafta bir kitap okurum.",
+"book"
+],
+[
+"city",
+"şehir",
+"noun",
+"Çoğul: cities",
+"Istanbul is a big city.",
+"İstanbul büyük bir şehir.",
+"city"
+],
+[
+"food",
+"yiyecek",
+"noun",
+"Sayılamaz isim",
+"The food is very good here.",
+"Buradaki yemek çok iyi.",
+"food"
+],
+[
+"day",
+"gün",
+"noun",
+"Çoğul: days",
+"Today is a good day.",
+"Bugün güzel bir gün.",
+"day"
+],
+[
+"time",
+"zaman / saat",
+"noun",
+"Çoğul: times",
+"What time is it?",
+"Saat kaç?",
+"time"
+],
+[
+"name",
+"isim",
+"noun",
+"Çoğul: names",
+"My name is Ali.",
+"Benim adım Ali.",
+"name"
+],
+[
+"car",
+"araba",
+"noun",
+"Çoğul: cars",
+"He has a new car.",
+"Onun yeni bir arabası var.",
+"car"
+],
+[
+"job",
+"iş",
+"noun",
+"Çoğul: jobs",
+"She has a good job.",
+"Onun iyi bir işi var.",
+"job"
+],
+[
+"man",
+"erkek / adam",
+"noun",
+"Çoğul: men (düzensiz)",
+"The man is in the garden.",
+"Adam bahçede.",
+"man"
+],
+[
+"woman",
+"kadın",
+"noun",
+"Çoğul: women (düzensiz)",
+"The woman is a teacher.",
+"Kadın bir öğretmen.",
+"woman"
+],
+[
+"child",
+"çocuk",
+"noun",
+"Çoğul: children (düzensiz)",
+"The child likes apples.",
+"Çocuk elmaları sever.",
+"child"
+],
+[
+"be",
+"olmak",
+"verb",
+"am / is / are · geçmiş: was / were · pp: been",
+"I am a student.",
+"Ben bir öğrenciyim.",
+"am"
+],
+[
+"have",
+"sahip olmak",
+"verb",
+"have / has · geçmiş: had",
+"I have two sisters.",
+"İki kız kardeşim var.",
+"have"
+],
+[
+"go",
+"gitmek",
+"verb",
+"go / goes · geçmiş: went · pp: gone",
+"We go to school by bus.",
+"Okula otobüsle gideriz.",
+"go"
+],
+[
+"like",
+"sevmek / hoşlanmak",
+"verb",
+"likes · geçmiş: liked",
+"I like pizza.",
+"Pizzayı severim.",
+"like"
+],
+[
+"eat",
+"yemek yemek",
+"verb",
+"eat / eats · geçmiş: ate · pp: eaten",
+"They eat lunch at noon.",
+"Öğle yemeğini öğlen yerler.",
+"eat"
+],
+[
+"drink",
+"içmek",
+"verb",
+"drinks · geçmiş: drank · pp: drunk",
+"She drinks tea in the morning.",
+"Sabahları çay içer.",
+"drinks"
+],
+[
+"live",
+"yaşamak / oturmak",
+"verb",
+"lives · geçmiş: lived",
+"I live in Ankara.",
+"Ankara'da yaşıyorum.",
+"live"
+],
+[
+"work",
+"çalışmak",
+"verb",
+"works · geçmiş: worked",
+"He works in a hospital.",
+"Hastanede çalışıyor.",
+"works"
+],
+[
+"want",
+"istemek",
+"verb",
+"wants · geçmiş: wanted",
+"I want a glass of water.",
+"Bir bardak su istiyorum.",
+"want"
+],
+[
+"see",
+"görmek",
+"verb",
+"sees · geçmiş: saw · pp: seen",
+"I see a bird in the tree.",
+"Ağaçta bir kuş görüyorum.",
+"see"
+],
+[
+"come",
+"gelmek",
+"verb",
+"comes · geçmiş: came · pp: come",
+"Come here, please.",
+"Buraya gel, lütfen.",
+"Come"
+],
+[
+"play",
+"oynamak / çalmak",
+"verb",
+"plays · geçmiş: played",
+"The kids play in the garden.",
+"Çocuklar bahçede oynuyor.",
+"play"
+],
+[
+"read",
+"okumak",
+"verb",
+"reads · geçmiş / pp: read (okunuşu: red)",
+"He reads the news every morning.",
+"Her sabah haberleri okur.",
+"reads"
+],
+[
+"big",
+"büyük",
+"adjective",
+"Karşıtı: small",
+"This is a big room.",
+"Bu büyük bir oda.",
+"big"
+],
+[
+"small",
+"küçük",
+"adjective",
+"Karşıtı: big",
+"I have a small bag.",
+"Küçük bir çantam var.",
+"small"
+],
+[
+"good",
+"iyi",
+"adjective",
+"better – best (düzensiz)",
+"This is a good book.",
+"Bu iyi bir kitap.",
+"good"
+],
+[
+"new",
+"yeni",
+"adjective",
+"Karşıtı: old",
+"I have a new phone.",
+"Yeni bir telefonum var.",
+"new"
+],
+[
+"old",
+"yaşlı / eski",
+"adjective",
+"older – oldest",
+"My grandfather is very old.",
+"Büyükbabam çok yaşlı.",
+"old"
+],
+[
+"happy",
+"mutlu",
+"adjective",
+"Karşıtı: sad",
+"The children are happy.",
+"Çocuklar mutlu.",
+"happy"
+],
+[
+"hot",
+"sıcak",
+"adjective",
+"Karşıtı: cold",
+"The soup is hot.",
+"Çorba sıcak.",
+"hot"
+],
+[
+"cold",
+"soğuk",
+"adjective",
+"Karşıtı: hot",
+"It is cold today.",
+"Bugün hava soğuk.",
+"cold"
+],
+[
+"tired",
+"yorgun",
+"adjective",
+"",
+"I am tired after work.",
+"İşten sonra yorgunum.",
+"tired"
+],
+[
+"today",
+"bugün",
+"adverb",
+"",
+"Today I am at home.",
+"Bugün evdeyim.",
+"Today"
+],
+[
+"tomorrow",
+"yarın",
+"adverb",
+"",
+"See you tomorrow.",
+"Yarın görüşürüz.",
+"tomorrow"
+],
+[
+"always",
+"her zaman",
+"adverb",
+"Sıklık zarfı: fiilden önce gelir",
+"He always arrives on time.",
+"O her zaman zamanında gelir.",
+"always"
+],
+[
+"here",
+"burada",
+"adverb",
+"Karşıtı: there",
+"I live here.",
+"Burada yaşıyorum.",
+"here"
+],
+[
+"where",
+"nerede",
+"question word",
+"",
+"Where is the station?",
+"İstasyon nerede?",
+"Where"
+],
+[
+"what",
+"ne",
+"question word",
+"",
+"What is your name?",
+"Adın ne?",
+"What"
+],
+[
+"who",
+"kim",
+"question word",
+"",
+"Who is that man?",
+"O adam kim?",
+"Who"
+],
+[
+"how much",
+"ne kadar (sayılamaz)",
+"question phrase",
+"Sayılabilir: how many",
+"How much is this?",
+"Bu ne kadar?"
+],
+[
+"please",
+"lütfen",
+"adverb",
+"",
+"Open the door, please.",
+"Lütfen kapıyı aç.",
+"please"
+],
+[
+"thank you",
+"teşekkür ederim",
+"phrase",
+"Cevap: you are welcome",
+"Thank you for your help.",
+"Yardımın için teşekkür ederim."
+],
+[
+"sorry",
+"üzgünüm / pardon",
+"adjective",
+"",
+"I am sorry, I am late.",
+"Üzgünüm, geç kaldım.",
+"sorry"
+],
+[
+"yes",
+"evet",
+"adverb",
+"Karşıtı: no",
+"Yes, I like it.",
+"Evet, beğeniyorum.",
+"Yes"
+],
+[
+"morning",
+"sabah",
+"noun",
+"Çoğul: mornings",
+"I run every morning.",
+"Her sabah koşarım.",
+"morning"
+],
+[
+"night",
+"gece",
+"noun",
+"Çoğul: nights",
+"Good night!",
+"İyi geceler!",
+"night"
+]
+]
+}

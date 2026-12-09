@@ -1,0 +1,438 @@
+{
+"lang":"en",
+"level":"A2",
+"cards":[
+[
+"holiday",
+"tatil",
+"noun",
+"Çoğul: holidays",
+"We are on holiday in July.",
+"Temmuzda tatildeyiz.",
+"holiday"
+],
+[
+"weather",
+"hava durumu",
+"noun",
+"Sayılamaz isim",
+"The weather is nice today.",
+"Bugün hava güzel.",
+"weather"
+],
+[
+"ticket",
+"bilet",
+"noun",
+"Çoğul: tickets",
+"I need a ticket to London.",
+"Londra'ya bir bilete ihtiyacım var.",
+"ticket"
+],
+[
+"station",
+"istasyon",
+"noun",
+"Çoğul: stations",
+"The station is near my house.",
+"İstasyon evimin yakınında.",
+"station"
+],
+[
+"doctor",
+"doktor",
+"noun",
+"Çoğul: doctors",
+"I have to see a doctor.",
+"Bir doktora görünmem gerek.",
+"doctor"
+],
+[
+"appointment",
+"randevu",
+"noun",
+"Çoğul: appointments",
+"I have an appointment at ten.",
+"Saat onda randevum var.",
+"appointment"
+],
+[
+"shop",
+"dükkan / mağaza",
+"noun",
+"Çoğul: shops",
+"The shop closes at six.",
+"Dükkan altıda kapanıyor.",
+"shop"
+],
+[
+"price",
+"fiyat",
+"noun",
+"Çoğul: prices",
+"The prices are high here.",
+"Buradaki fiyatlar yüksek.",
+"prices"
+],
+[
+"question",
+"soru",
+"noun",
+"Çoğul: questions",
+"Can I ask a question?",
+"Bir soru sorabilir miyim?",
+"question"
+],
+[
+"problem",
+"sorun",
+"noun",
+"Çoğul: problems",
+"We have a small problem.",
+"Küçük bir sorunumuz var.",
+"problem"
+],
+[
+"neighbour",
+"komşu",
+"noun",
+"Çoğul: neighbours",
+"My neighbour is very kind.",
+"Komşum çok nazik.",
+"neighbour"
+],
+[
+"meeting",
+"toplantı",
+"noun",
+"Çoğul: meetings",
+"The meeting starts at nine.",
+"Toplantı dokuzda başlıyor.",
+"meeting"
+],
+[
+"visit",
+"ziyaret etmek",
+"verb",
+"visits · geçmiş: visited",
+"We visit my grandmother on Sundays.",
+"Pazar günleri büyükannemi ziyaret ederiz.",
+"visit"
+],
+[
+"travel",
+"seyahat etmek",
+"verb",
+"travels · geçmiş: travelled",
+"I travel by train.",
+"Trenle seyahat ederim.",
+"travel"
+],
+[
+"buy",
+"satın almak",
+"verb",
+"buys · geçmiş: bought · pp: bought",
+"I bought a new jacket yesterday.",
+"Dün yeni bir ceket aldım.",
+"bought"
+],
+[
+"sell",
+"satmak",
+"verb",
+"sells · geçmiş: sold · pp: sold",
+"They sell fresh bread.",
+"Taze ekmek satıyorlar.",
+"sell"
+],
+[
+"pay",
+"ödemek",
+"verb",
+"pays · geçmiş: paid · pp: paid",
+"Can I pay by card?",
+"Kartla ödeyebilir miyim?",
+"pay"
+],
+[
+"wait",
+"beklemek",
+"verb",
+"waits · geçmiş: waited",
+"I am waiting for the bus.",
+"Otobüsü bekliyorum.",
+"waiting"
+],
+[
+"help",
+"yardım etmek",
+"verb",
+"helps · geçmiş: helped",
+"Can you help me, please?",
+"Bana yardım edebilir misin?",
+"help"
+],
+[
+"need",
+"ihtiyaç duymak",
+"verb",
+"needs · geçmiş: needed",
+"I need some help.",
+"Biraz yardıma ihtiyacım var.",
+"need"
+],
+[
+"start",
+"başlamak",
+"verb",
+"starts · geçmiş: started",
+"The film starts at eight.",
+"Film sekizde başlıyor.",
+"starts"
+],
+[
+"finish",
+"bitirmek",
+"verb",
+"finishes · geçmiş: finished",
+"I finished my homework.",
+"Ödevimi bitirdim.",
+"finished"
+],
+[
+"forget",
+"unutmak",
+"verb",
+"forgets · geçmiş: forgot · pp: forgotten",
+"I forgot my keys.",
+"Anahtarlarımı unuttum.",
+"forgot"
+],
+[
+"find",
+"bulmak",
+"verb",
+"finds · geçmiş: found · pp: found",
+"I cannot find my phone.",
+"Telefonumu bulamıyorum.",
+"find"
+],
+[
+"meet",
+"tanışmak / buluşmak",
+"verb",
+"meets · geçmiş: met · pp: met",
+"I met him at the party.",
+"Onunla partide tanıştım.",
+"met"
+],
+[
+"call",
+"aramak / çağırmak",
+"verb",
+"calls · geçmiş: called",
+"I will call you tonight.",
+"Seni bu gece arayacağım.",
+"call"
+],
+[
+"know",
+"bilmek",
+"verb",
+"knows · geçmiş: knew · pp: known",
+"I know the answer.",
+"Cevabı biliyorum.",
+"know"
+],
+[
+"think",
+"düşünmek",
+"verb",
+"thinks · geçmiş: thought · pp: thought",
+"I think it is a good idea.",
+"Bence bu iyi bir fikir.",
+"think"
+],
+[
+"can",
+"-ebilmek",
+"modal verb",
+"Olumsuz: cannot / can't · geçmiş: could",
+"She can speak three languages.",
+"O üç dil konuşabiliyor.",
+"can"
+],
+[
+"must",
+"-meli / -mek zorunda",
+"modal verb",
+"Olumsuz: mustn't (yasak)",
+"You must wear a helmet.",
+"Kask takmalısın.",
+"must"
+],
+[
+"should",
+"-meli (öneri)",
+"modal verb",
+"Tavsiye bildirir",
+"You should see a doctor.",
+"Bir doktora görünmelisin.",
+"should"
+],
+[
+"will",
+"-ecek (gelecek)",
+"modal verb",
+"Olumsuz: won't",
+"I will call you tomorrow.",
+"Seni yarın arayacağım.",
+"will"
+],
+[
+"expensive",
+"pahalı",
+"adjective",
+"more expensive – most expensive",
+"This hotel is too expensive.",
+"Bu otel fazla pahalı.",
+"expensive"
+],
+[
+"cheap",
+"ucuz",
+"adjective",
+"cheaper – cheapest",
+"The tickets are cheap.",
+"Biletler ucuz.",
+"cheap"
+],
+[
+"easy",
+"kolay",
+"adjective",
+"easier – easiest",
+"The test was easy.",
+"Sınav kolaydı.",
+"easy"
+],
+[
+"difficult",
+"zor",
+"adjective",
+"Eş anlamlı: hard",
+"English grammar is difficult for me.",
+"İngilizce dilbilgisi benim için zor.",
+"difficult"
+],
+[
+"busy",
+"meşgul",
+"adjective",
+"busier – busiest",
+"I am very busy today.",
+"Bugün çok meşgulum.",
+"busy"
+],
+[
+"ill",
+"hasta",
+"adjective",
+"Eş anlamlı: sick",
+"My brother is ill.",
+"Kardeşim hasta.",
+"ill"
+],
+[
+"important",
+"önemli",
+"adjective",
+"more important – most important",
+"This is an important meeting.",
+"Bu önemli bir toplantı.",
+"important"
+],
+[
+"free",
+"boş / ücretsiz",
+"adjective",
+"Hem \"serbest\" hem \"bedava\"",
+"Are you free on Friday?",
+"Cuma günü boş musun?",
+"free"
+],
+[
+"often",
+"sık sık",
+"adverb",
+"Sıklık zarfı",
+"I often go to the cinema.",
+"Sık sık sinemaya giderim.",
+"often"
+],
+[
+"sometimes",
+"bazen",
+"adverb",
+"Sıklık zarfı",
+"Sometimes I walk to work.",
+"Bazen işe yürürüm.",
+"Sometimes"
+],
+[
+"usually",
+"genellikle",
+"adverb",
+"Sıklık zarfı",
+"I usually get up at seven.",
+"Genellikle yedide kalkarım.",
+"usually"
+],
+[
+"maybe",
+"belki",
+"adverb",
+"",
+"Maybe we can meet tomorrow.",
+"Belki yarın buluşabiliriz.",
+"Maybe"
+],
+[
+"because",
+"çünkü",
+"conjunction",
+"",
+"I stay home because I am ill.",
+"Hasta olduğum için evde kalıyorum.",
+"because"
+],
+[
+"but",
+"ama",
+"conjunction",
+"",
+"I like tea, but I prefer coffee.",
+"Çayı severim ama kahveyi tercih ederim.",
+"but"
+],
+[
+"already",
+"zaten / çoktan",
+"adverb",
+"",
+"I have already eaten.",
+"Ben çoktan yedim.",
+"already"
+],
+[
+"yet",
+"henüz",
+"adverb",
+"Olumsuz ve soru cümlelerinde",
+"I have not finished yet.",
+"Henüz bitirmedim.",
+"yet"
+]
+]
+}

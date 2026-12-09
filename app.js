@@ -51,7 +51,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderStoryList();
     renderNotesList();
-    window.__app = { getVault: () => vault, start: (arr) => initStudySession(arr, true, 'flashcards') };
+    window.__app = {
+        getVault: () => vault,
+        start: (arr) => initStudySession(arr, true, 'flashcards'),
+        startSentences: (arr) => initStudySession(arr, true, 'sentence-quiz'),
+        ai: (cacheKey, prompt, expectJson) => callGemini(cacheKey, prompt, expectJson),
+        addCards: (cards) => {
+            let added = 0;
+            cards.forEach(c => {
+                if (c && c.frontWord && !vault.some(v => v.frontWord.toLowerCase() === c.frontWord.toLowerCase())) { vault.unshift(c); added++; }
+            });
+            if (added > 0) { localStorage.setItem('myVault', JSON.stringify(vault)); checkFlashcardState(); }
+            return added;
+        },
+        addStory: (title, content) => {
+            storyVault.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title: title, content: content, lang: studyLang, prompt: 'Kendi metnim', isWorked: false });
+            localStorage.setItem('myStories', JSON.stringify(storyVault));
+            renderStoryList();
+        }
+    };
 
     // --- YENİ EKLENEN: MARKDOWN TO HTML PARSER (TABLO ÇÖZÜCÜ) ---
     function formatTextToHTML(text) {
@@ -253,7 +271,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!input) return;
 
         btn.innerText = "Üretiliyor..."; btn.disabled = true;
-        const prompt = `Lütfen "${input}" konusunda, ${studyLang} dilinde A1-A2 seviyesinde ${count} adet farklı kısa hikaye yaz. SADECE JSON formatında bir dizi döndür. Format: [{"title": "Hikaye Başlığı", "content": "Hikaye metni..."}]`;
+        const _lvl = localStorage.getItem('dil_level') || 'A1-A2';
+        const _lenMap = { kisa: 'yaklaşık 100 kelimelik kısa', orta: 'yaklaşık 200 kelimelik orta uzunlukta', uzun: 'yaklaşık 350 kelimelik uzun' };
+        const _len = _lenMap[localStorage.getItem('dil_len')] || 'kısa';
+        const prompt = `Lütfen "${input}" konusunda, ${studyLang} dilinde ${_lvl} seviyesinde ${count} adet farklı ${_len} hikaye yaz. SADECE JSON formatında bir dizi döndür. Format: [{"title": "Hikaye Başlığı", "content": "Hikaye metni..."}]`;
 
         const responseText = await callGemini(null, prompt, true);
         btn.innerText = "Hikaye Üret"; btn.disabled = false;
@@ -919,8 +940,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (vault.length === 0) { alert("Havuz boş!"); return; }
             if (studyPhase !== 'none' && !confirm("Mevcut oturumu iptal edip yeni başlamak istiyor musun?")) return;
 
-            let validItems = vault.filter(v => v.example && v.example.length > 5 && v.example.toLowerCase().includes(v.frontWord.toLowerCase()));
-            
+            let validItems = vault.filter(v => v.example && v.example.length > 5 && v.example.toLowerCase().includes((v.blank || v.frontWord).toLowerCase()));
+
             if(validItems.length < 5) {
                 alert("Havuzda içinde kelimenin tam geçtiği yeterli örnek cümle bulunamadı. Lütfen analizlerden bol bol kelime ayıklayıp havuza atın.");
                 return;
@@ -1161,7 +1182,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let questionDisplay = "";
         if (studyPhase === 'sentence-quiz') {
-            const regex = new RegExp(cardData.frontWord, "gi");
+            const regex = new RegExp((cardData.blank || cardData.frontWord).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "gi");
             questionDisplay = cardData.example.replace(regex, "<b>_____</b>");
             document.getElementById('quiz-question-text').innerHTML = `Cümleyi Tamamla:<br><br><span style="font-size:16px; font-weight:normal;">${questionDisplay}</span>`;
             document.getElementById('quiz-hint-text').innerText = `İpucu (TR): ${cardData.backTranslation}`;
@@ -1248,7 +1269,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const activeCard = document.getElementById('active-quiz-card');
         
         let userAnswer = inputEl.value.trim().toLowerCase();
-        let correctAnswer = cardData.frontWord.trim().toLowerCase();
+        let correctAnswer = ((studyPhase === 'sentence-quiz' && cardData.blank) ? cardData.blank : cardData.frontWord).trim().toLowerCase();
 
         userAnswer = userAnswer.replace(/\s+/g, ' '); correctAnswer = correctAnswer.replace(/\s+/g, ' ');
         if (!userAnswer) return;
@@ -1347,7 +1368,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('btn-export-vault').addEventListener('click', () => {
         const fullBackup = {
             vault: vault, storyVault: storyVault, aiCache: aiCache, chatHistoryVault: chatHistoryVault, notesVault: notesVault, studySessionsVault: studySessionsVault,
-            settings: { apiKeys: localStorage.getItem('gemini_api_keys') || "", nativeLang: nativeLang, studyLang: studyLang, theme: localStorage.getItem('dil_theme_class') || "" }
+            settings: { nativeLang: nativeLang, studyLang: studyLang, theme: localStorage.getItem('dil_theme_class') || "" }
         };
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup));
         const dlAnchorElem = document.createElement('a'); dlAnchorElem.setAttribute("href", dataStr); dlAnchorElem.setAttribute("download", "dil_ai_tam_yedek.json"); dlAnchorElem.click();
@@ -1435,7 +1456,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             localStorage.setItem('dil_notes', JSON.stringify(importedData.notesVault || []));
                             localStorage.setItem('dil_study_sessions', JSON.stringify(importedData.studySessionsVault || []));
                             if (importedData.settings) {
-                                localStorage.setItem('gemini_api_keys', importedData.settings.apiKeys || "");
+                                if (importedData.settings.apiKeys) localStorage.setItem('gemini_api_keys', importedData.settings.apiKeys);
                                 localStorage.setItem('nativeLang', importedData.settings.nativeLang || "Türkçe");
                                 localStorage.setItem('studyLang', importedData.settings.studyLang || "Almanca");
                                 localStorage.setItem('dil_theme_class', importedData.settings.theme || "");

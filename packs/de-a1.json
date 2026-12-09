@@ -1,0 +1,455 @@
+{
+"lang":"de",
+"level":"A1",
+"cards":[
+[
+"der Tisch",
+"masa",
+"isim",
+"Çoğul: die Tische",
+"Der Tisch ist groß.",
+"Masa büyük.",
+"Tisch"
+],
+[
+"die Frau",
+"kadın / hanım",
+"isim",
+"Çoğul: die Frauen",
+"Die Frau trinkt Kaffee.",
+"Kadın kahve içiyor.",
+"Frau"
+],
+[
+"der Mann",
+"erkek / adam",
+"isim",
+"Çoğul: die Männer",
+"Der Mann liest ein Buch.",
+"Adam bir kitap okuyor.",
+"Mann"
+],
+[
+"das Kind",
+"çocuk",
+"isim",
+"Çoğul: die Kinder",
+"Das Kind spielt im Garten.",
+"Çocuk bahçede oynuyor.",
+"Kind"
+],
+[
+"das Haus",
+"ev",
+"isim",
+"Çoğul: die Häuser",
+"Das Haus ist sehr alt.",
+"Ev çok eski.",
+"Haus"
+],
+[
+"das Wasser",
+"su",
+"isim",
+"Genelde çoğulu yok",
+"Ich trinke jeden Tag Wasser.",
+"Her gün su içerim.",
+"Wasser"
+],
+[
+"das Brot",
+"ekmek",
+"isim",
+"Çoğul: die Brote",
+"Ich esse Brot zum Frühstück.",
+"Kahvaltıda ekmek yerim.",
+"Brot"
+],
+[
+"die Schule",
+"okul",
+"isim",
+"Çoğul: die Schulen",
+"Die Schule beginnt um acht Uhr.",
+"Okul saat sekizde başlar.",
+"Schule"
+],
+[
+"der Freund",
+"arkadaş (erkek)",
+"isim",
+"Çoğul: die Freunde · dişil: die Freundin",
+"Mein Freund wohnt in Berlin.",
+"Arkadaşım Berlin'de yaşıyor.",
+"Freund"
+],
+[
+"die Familie",
+"aile",
+"isim",
+"Çoğul: die Familien",
+"Meine Familie ist groß.",
+"Ailem kalabalık.",
+"Familie"
+],
+[
+"der Name",
+"isim / ad",
+"isim",
+"Çoğul: die Namen",
+"Wie ist dein Name?",
+"Adın ne?",
+"Name"
+],
+[
+"die Stadt",
+"şehir",
+"isim",
+"Çoğul: die Städte",
+"Die Stadt ist sehr schön.",
+"Şehir çok güzel.",
+"Stadt"
+],
+[
+"das Auto",
+"araba",
+"isim",
+"Çoğul: die Autos",
+"Das Auto ist rot.",
+"Araba kırmızı.",
+"Auto"
+],
+[
+"die Arbeit",
+"iş / çalışma",
+"isim",
+"Genelde tekil kullanılır",
+"Die Arbeit macht mir Spaß.",
+"İş bana keyif veriyor.",
+"Arbeit"
+],
+[
+"der Apfel",
+"elma",
+"isim",
+"Çoğul: die Äpfel",
+"Der Apfel schmeckt gut.",
+"Elma lezzetli.",
+"Apfel"
+],
+[
+"das Buch",
+"kitap",
+"isim",
+"Çoğul: die Bücher",
+"Das Buch liegt auf dem Tisch.",
+"Kitap masanın üstünde duruyor.",
+"Buch"
+],
+[
+"die Katze",
+"kedi",
+"isim",
+"Çoğul: die Katzen",
+"Die Katze schläft auf dem Sofa.",
+"Kedi kanepede uyuyor.",
+"Katze"
+],
+[
+"der Hund",
+"köpek",
+"isim",
+"Çoğul: die Hunde",
+"Der Hund läuft schnell.",
+"Köpek hızlı koşuyor.",
+"Hund"
+],
+[
+"die Zeit",
+"zaman / vakit",
+"isim",
+"Çoğul: die Zeiten",
+"Ich habe heute keine Zeit.",
+"Bugün vaktim yok.",
+"Zeit"
+],
+[
+"der Tag",
+"gün",
+"isim",
+"Çoğul: die Tage",
+"Der Tag war lang.",
+"Gün uzundu.",
+"Tag"
+],
+[
+"sein",
+"olmak",
+"fiil",
+"ich bin, du bist, er ist, wir sind, ihr seid, sie sind",
+"Ich bin müde.",
+"Yorgunum.",
+"bin"
+],
+[
+"haben",
+"sahip olmak",
+"fiil",
+"ich habe, du hast, er hat, wir haben",
+"Ich habe zwei Brüder.",
+"İki erkek kardeşim var.",
+"habe"
+],
+[
+"gehen",
+"gitmek",
+"fiil",
+"ich gehe, du gehst, er geht · Perfekt: ist gegangen",
+"Wir gehen heute ins Kino.",
+"Bugün sinemaya gidiyoruz.",
+"gehen"
+],
+[
+"kommen",
+"gelmek",
+"fiil",
+"ich komme, du kommst, er kommt · Perfekt: ist gekommen",
+"Er kommt aus der Türkei.",
+"O Türkiye'den geliyor.",
+"kommt"
+],
+[
+"machen",
+"yapmak",
+"fiil",
+"ich mache, du machst, er macht · Perfekt: hat gemacht",
+"Was machst du am Wochenende?",
+"Hafta sonu ne yapıyorsun?",
+"machst"
+],
+[
+"essen",
+"yemek yemek",
+"fiil",
+"ich esse, du isst, er isst · Perfekt: hat gegessen",
+"Wir essen um sieben Uhr.",
+"Saat yedide yemek yeriz.",
+"essen"
+],
+[
+"trinken",
+"içmek",
+"fiil",
+"ich trinke, du trinkst · Perfekt: hat getrunken",
+"Sie trinkt gern Tee.",
+"O çay içmeyi sever.",
+"trinkt"
+],
+[
+"wohnen",
+"oturmak (ikamet etmek)",
+"fiil",
+"ich wohne, du wohnst, er wohnt",
+"Ich wohne in Istanbul.",
+"İstanbul'da oturuyorum.",
+"wohne"
+],
+[
+"lernen",
+"öğrenmek",
+"fiil",
+"ich lerne, du lernst · Perfekt: hat gelernt",
+"Ich lerne Deutsch.",
+"Almanca öğreniyorum.",
+"lerne"
+],
+[
+"sprechen",
+"konuşmak",
+"fiil",
+"ich spreche, du sprichst, er spricht · Perfekt: hat gesprochen",
+"Sprichst du Englisch?",
+"İngilizce konuşuyor musun?",
+"Sprichst"
+],
+[
+"heißen",
+"adı ... olmak",
+"fiil",
+"ich heiße, du heißt, er heißt",
+"Ich heiße Anna.",
+"Adım Anna.",
+"heiße"
+],
+[
+"kaufen",
+"satın almak",
+"fiil",
+"ich kaufe, du kaufst · Perfekt: hat gekauft",
+"Ich kaufe Brot und Milch.",
+"Ekmek ve süt alıyorum.",
+"kaufe"
+],
+[
+"arbeiten",
+"çalışmak",
+"fiil",
+"ich arbeite, du arbeitest, er arbeitet",
+"Mein Vater arbeitet im Krankenhaus.",
+"Babam hastanede çalışıyor.",
+"arbeitet"
+],
+[
+"sehen",
+"görmek",
+"fiil",
+"ich sehe, du siehst, er sieht · Perfekt: hat gesehen",
+"Ich sehe einen Vogel.",
+"Bir kuş görüyorum.",
+"sehe"
+],
+[
+"möchten",
+"istemek (nazik)",
+"fiil",
+"ich möchte, du möchtest, er möchte",
+"Ich möchte einen Kaffee, bitte.",
+"Bir kahve istiyorum, lütfen.",
+"möchte"
+],
+[
+"groß",
+"büyük / uzun boylu",
+"sıfat",
+"Karşıtı: klein",
+"Das Zimmer ist groß.",
+"Oda büyük.",
+"groß"
+],
+[
+"klein",
+"küçük",
+"sıfat",
+"Karşıtı: groß",
+"Meine Wohnung ist klein.",
+"Dairem küçük.",
+"klein"
+],
+[
+"gut",
+"iyi",
+"sıfat",
+"Karşılaştırma: besser, am besten",
+"Das Essen ist gut.",
+"Yemek iyi.",
+"gut"
+],
+[
+"schön",
+"güzel",
+"sıfat",
+"Karşılaştırma: schöner",
+"Das Wetter ist heute schön.",
+"Hava bugün güzel.",
+"schön"
+],
+[
+"neu",
+"yeni",
+"sıfat",
+"Karşıtı: alt",
+"Ich habe ein neues Handy.",
+"Yeni bir telefonum var.",
+"neues"
+],
+[
+"alt",
+"yaşlı / eski",
+"sıfat",
+"Karşılaştırma: älter",
+"Mein Opa ist sehr alt.",
+"Büyükbabam çok yaşlı.",
+"alt"
+],
+[
+"heute",
+"bugün",
+"zarf",
+"",
+"Heute ist Montag.",
+"Bugün pazartesi.",
+"Heute"
+],
+[
+"morgen",
+"yarın",
+"zarf",
+"",
+"Morgen habe ich Zeit.",
+"Yarın vaktim var.",
+"Morgen"
+],
+[
+"immer",
+"her zaman",
+"zarf",
+"",
+"Er kommt immer pünktlich.",
+"O her zaman dakik gelir.",
+"immer"
+],
+[
+"nicht",
+"değil",
+"olumsuzluk",
+"Fiili veya sıfatı olumsuzlar",
+"Ich verstehe das nicht.",
+"Bunu anlamıyorum.",
+"nicht"
+],
+[
+"danke",
+"teşekkürler",
+"ünlem",
+"Cevap: bitte",
+"Danke für die Hilfe!",
+"Yardım için teşekkürler!",
+"Danke"
+],
+[
+"bitte",
+"lütfen / rica ederim",
+"ünlem",
+"",
+"Ein Glas Wasser, bitte.",
+"Bir bardak su, lütfen.",
+"bitte"
+],
+[
+"Entschuldigung",
+"pardon / özür dilerim",
+"ünlem",
+"",
+"Entschuldigung, wo ist der Bahnhof?",
+"Pardon, tren istasyonu nerede?",
+"Entschuldigung"
+],
+[
+"wo",
+"nerede",
+"soru sözcüğü",
+"Yön için: wohin (nereye), woher (nereden)",
+"Wo wohnst du?",
+"Nerede oturuyorsun?",
+"Wo"
+],
+[
+"wie viel",
+"ne kadar",
+"soru sözcüğü",
+"Sayılabilirler için: wie viele",
+"Wie viel kostet das?",
+"Bu ne kadar?"
+]
+]
+}

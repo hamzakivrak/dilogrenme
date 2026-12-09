@@ -1,0 +1,456 @@
+{
+"lang":"de",
+"level":"A2",
+"cards":[
+[
+"der Bahnhof",
+"tren istasyonu",
+"isim",
+"Çoğul: die Bahnhöfe",
+"Der Bahnhof ist in der Nähe.",
+"Tren istasyonu yakında.",
+"Bahnhof"
+],
+[
+"die Reise",
+"yolculuk / seyahat",
+"isim",
+"Çoğul: die Reisen",
+"Die Reise war sehr schön.",
+"Yolculuk çok güzeldi.",
+"Reise"
+],
+[
+"das Zimmer",
+"oda",
+"isim",
+"Çoğul: die Zimmer",
+"Das Zimmer hat ein großes Fenster.",
+"Odada büyük bir pencere var.",
+"Zimmer"
+],
+[
+"der Arzt",
+"doktor",
+"isim",
+"Çoğul: die Ärzte · dişil: die Ärztin",
+"Ich muss morgen zum Arzt gehen.",
+"Yarın doktora gitmem gerekiyor.",
+"Arzt"
+],
+[
+"die Wohnung",
+"daire",
+"isim",
+"Çoğul: die Wohnungen",
+"Die Wohnung hat drei Zimmer.",
+"Dairenin üç odası var.",
+"Wohnung"
+],
+[
+"das Wetter",
+"hava durumu",
+"isim",
+"Çoğulu yok",
+"Wie ist das Wetter heute?",
+"Bugün hava nasıl?",
+"Wetter"
+],
+[
+"der Urlaub",
+"tatil / izin",
+"isim",
+"Çoğul: die Urlaube",
+"Im Urlaub fahren wir ans Meer.",
+"Tatilde denize gidiyoruz.",
+"Urlaub"
+],
+[
+"das Geld",
+"para",
+"isim",
+"Genelde tekil",
+"Ich habe nicht genug Geld.",
+"Yeterli param yok.",
+"Geld"
+],
+[
+"der Termin",
+"randevu",
+"isim",
+"Çoğul: die Termine",
+"Ich habe morgen einen Termin.",
+"Yarın bir randevum var.",
+"Termin"
+],
+[
+"die Frage",
+"soru",
+"isim",
+"Çoğul: die Fragen",
+"Ich habe eine Frage.",
+"Bir sorum var.",
+"Frage"
+],
+[
+"die Straße",
+"cadde / sokak",
+"isim",
+"Çoğul: die Straßen",
+"Die Straße ist sehr laut.",
+"Sokak çok gürültülü.",
+"Straße"
+],
+[
+"der Supermarkt",
+"süpermarket",
+"isim",
+"Çoğul: die Supermärkte",
+"Wir gehen in den Supermarkt.",
+"Süpermarkete gidiyoruz.",
+"Supermarkt"
+],
+[
+"das Wochenende",
+"hafta sonu",
+"isim",
+"Çoğul: die Wochenenden",
+"Am Wochenende besuche ich meine Oma.",
+"Hafta sonu büyükannemi ziyaret ederim.",
+"Wochenende"
+],
+[
+"der Koffer",
+"bavul",
+"isim",
+"Çoğul: die Koffer",
+"Mein Koffer ist sehr schwer.",
+"Bavulum çok ağır.",
+"Koffer"
+],
+[
+"das Fieber",
+"ateş (hastalık)",
+"isim",
+"Çoğulu yok",
+"Das Kind hat Fieber.",
+"Çocuğun ateşi var.",
+"Fieber"
+],
+[
+"die Erkältung",
+"nezle / soğuk algınlığı",
+"isim",
+"Çoğul: die Erkältungen",
+"Ich habe eine starke Erkältung.",
+"Kötü bir nezle oldum.",
+"Erkältung"
+],
+[
+"der Kopf",
+"baş / kafa",
+"isim",
+"Çoğul: die Köpfe",
+"Mein Kopf tut weh.",
+"Başım ağrıyor.",
+"Kopf"
+],
+[
+"das Gespräch",
+"konuşma / görüşme",
+"isim",
+"Çoğul: die Gespräche",
+"Das Gespräch war sehr nett.",
+"Görüşme çok hoştu.",
+"Gespräch"
+],
+[
+"die Einladung",
+"davet",
+"isim",
+"Çoğul: die Einladungen",
+"Danke für die Einladung!",
+"Davet için teşekkürler!",
+"Einladung"
+],
+[
+"das Geschäft",
+"dükkan / mağaza",
+"isim",
+"Çoğul: die Geschäfte",
+"Das Geschäft öffnet um neun Uhr.",
+"Dükkan saat dokuzda açılıyor.",
+"Geschäft"
+],
+[
+"aufstehen",
+"kalkmak (yataktan)",
+"fiil (ayrılabilen)",
+"ich stehe auf · Perfekt: ist aufgestanden",
+"Ich stehe jeden Tag um sieben Uhr auf.",
+"Her gün saat yedide kalkarım.",
+"stehe"
+],
+[
+"anrufen",
+"telefon etmek",
+"fiil (ayrılabilen)",
+"ich rufe an · Perfekt: hat angerufen",
+"Ich rufe dich heute Abend an.",
+"Seni bu akşam ararım.",
+"rufe"
+],
+[
+"einkaufen",
+"alışveriş yapmak",
+"fiil (ayrılabilen)",
+"ich kaufe ein · Perfekt: hat eingekauft",
+"Wir kaufen am Samstag ein.",
+"Cumartesi alışveriş yaparız.",
+"kaufen"
+],
+[
+"fahren",
+"gitmek (araçla) / sürmek",
+"fiil",
+"ich fahre, du fährst, er fährt · Perfekt: ist gefahren",
+"Wir fahren mit dem Zug nach München.",
+"Trenle Münih'e gidiyoruz.",
+"fahren"
+],
+[
+"besuchen",
+"ziyaret etmek",
+"fiil",
+"ich besuche · Perfekt: hat besucht",
+"Am Sonntag besuchen wir Oma.",
+"Pazar günü büyükannemizi ziyaret ediyoruz.",
+"besuchen"
+],
+[
+"bestellen",
+"sipariş vermek",
+"fiil",
+"ich bestelle · Perfekt: hat bestellt",
+"Ich bestelle eine Pizza.",
+"Bir pizza sipariş ediyorum.",
+"bestelle"
+],
+[
+"brauchen",
+"ihtiyaç duymak",
+"fiil",
+"ich brauche, du brauchst · Perfekt: hat gebraucht",
+"Ich brauche deine Hilfe.",
+"Yardımına ihtiyacım var.",
+"brauche"
+],
+[
+"helfen",
+"yardım etmek",
+"fiil (+Dativ)",
+"ich helfe, du hilfst, er hilft · Perfekt: hat geholfen",
+"Kannst du mir helfen?",
+"Bana yardım edebilir misin?",
+"helfen"
+],
+[
+"warten",
+"beklemek (auf + Akk.)",
+"fiil",
+"ich warte, du wartest · Perfekt: hat gewartet",
+"Ich warte auf den Bus.",
+"Otobüsü bekliyorum.",
+"warte"
+],
+[
+"verstehen",
+"anlamak",
+"fiil",
+"ich verstehe · Perfekt: hat verstanden",
+"Ich verstehe dich nicht.",
+"Seni anlamıyorum.",
+"verstehe"
+],
+[
+"vergessen",
+"unutmak",
+"fiil",
+"ich vergesse, du vergisst · Perfekt: hat vergessen",
+"Ich habe meinen Schlüssel vergessen.",
+"Anahtarımı unuttum.",
+"vergessen"
+],
+[
+"finden",
+"bulmak / saymak (görüş bildirirken)",
+"fiil",
+"ich finde · Perfekt: hat gefunden",
+"Ich finde das Restaurant nicht.",
+"Restoranı bulamıyorum.",
+"finde"
+],
+[
+"wissen",
+"bilmek (bilgi)",
+"fiil (düzensiz)",
+"ich weiß, du weißt, er weiß · Perfekt: hat gewusst",
+"Ich weiß es nicht.",
+"Bilmiyorum.",
+"weiß"
+],
+[
+"können",
+"-ebilmek",
+"modal fiil",
+"ich kann, du kannst, er kann",
+"Kannst du Auto fahren?",
+"Araba kullanabiliyor musun?",
+"Kannst"
+],
+[
+"müssen",
+"-mek zorunda olmak",
+"modal fiil",
+"ich muss, du musst, er muss",
+"Ich muss heute lange arbeiten.",
+"Bugün uzun çalışmam gerekiyor.",
+"muss"
+],
+[
+"dürfen",
+"izinli olmak",
+"modal fiil",
+"ich darf, du darfst, er darf",
+"Hier darf man nicht parken.",
+"Burada park etmek yasak.",
+"darf"
+],
+[
+"wollen",
+"istemek / niyetlenmek",
+"modal fiil",
+"ich will, du willst, er will",
+"Ich will nach Hause gehen.",
+"Eve gitmek istiyorum.",
+"will"
+],
+[
+"gefallen",
+"hoşuna gitmek",
+"fiil (+Dativ)",
+"es gefällt mir · Perfekt: hat gefallen",
+"Das Kleid gefällt mir sehr.",
+"Elbise çok hoşuma gidiyor.",
+"gefällt"
+],
+[
+"wichtig",
+"önemli",
+"sıfat",
+"Karşıtı: unwichtig",
+"Das ist sehr wichtig.",
+"Bu çok önemli.",
+"wichtig"
+],
+[
+"teuer",
+"pahalı",
+"sıfat",
+"Karşılaştırma: teurer · Karşıtı: billig",
+"Das Hotel ist zu teuer.",
+"Otel fazla pahalı.",
+"teuer"
+],
+[
+"krank",
+"hasta",
+"sıfat",
+"Karşılaştırma: kränker",
+"Ich bin leider krank.",
+"Maalesef hastayım.",
+"krank"
+],
+[
+"fertig",
+"hazır / bitmiş",
+"sıfat",
+"",
+"Ich bin gleich fertig.",
+"Birazdan işim bitiyor.",
+"fertig"
+],
+[
+"schwer",
+"zor / ağır",
+"sıfat",
+"Karşıtı: leicht",
+"Die Prüfung war nicht schwer.",
+"Sınav zor değildi.",
+"schwer"
+],
+[
+"oft",
+"sık sık",
+"zarf",
+"Karşıtı: selten",
+"Ich gehe oft ins Kino.",
+"Sık sık sinemaya giderim.",
+"oft"
+],
+[
+"manchmal",
+"bazen",
+"zarf",
+"",
+"Manchmal fahre ich mit dem Rad.",
+"Bazen bisikletle giderim.",
+"Manchmal"
+],
+[
+"vielleicht",
+"belki",
+"zarf",
+"",
+"Vielleicht komme ich später.",
+"Belki daha sonra gelirim.",
+"Vielleicht"
+],
+[
+"weil",
+"çünkü",
+"bağlaç",
+"Fiil cümlenin sonuna gider",
+"Ich bleibe zu Hause, weil ich krank bin.",
+"Hasta olduğum için evde kalıyorum.",
+"weil"
+],
+[
+"deshalb",
+"bu yüzden",
+"zarf",
+"Fiil hemen ardından gelir",
+"Es regnet, deshalb bleiben wir zu Hause.",
+"Yağmur yağıyor, bu yüzden evde kalıyoruz.",
+"deshalb"
+],
+[
+"schon",
+"zaten / bile",
+"zarf",
+"",
+"Hast du schon gegessen?",
+"Yemek yedin mi?",
+"schon"
+],
+[
+"endlich",
+"nihayet",
+"zarf",
+"",
+"Endlich ist Freitag!",
+"Nihayet cuma!",
+"Endlich"
+]
+]
+}
