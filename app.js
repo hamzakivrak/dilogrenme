@@ -2,14 +2,10 @@ document.addEventListener('DOMContentLoaded', () => {
     
     // -- TEMA SİSTEMİ --
     const themeSelect = document.getElementById('theme-select');
-    let savedTheme = localStorage.getItem('dil_theme_class') || "";
-    if (savedTheme) { document.body.classList.add(savedTheme); themeSelect.value = savedTheme; }
-
+    themeSelect.value = localStorage.getItem('dil_theme_class') || "";
     themeSelect.addEventListener('change', (e) => {
-        document.body.className = ''; 
-        const selectedClass = e.target.value;
-        if (selectedClass) document.body.classList.add(selectedClass);
-        localStorage.setItem('dil_theme_class', selectedClass);
+        localStorage.setItem('dil_theme_class', e.target.value);
+        window.applyTheme(e.target.value);
     });
 
     // --- GLOBAL DEĞİŞKENLER VE HAFIZA ---
@@ -25,15 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
     let notesVault = JSON.parse(localStorage.getItem('dil_notes')) || []; 
     let studySessionsVault = JSON.parse(localStorage.getItem('dil_study_sessions')) || []; 
     
-    let sessionVault = []; 
-    let studyPhase = 'none'; 
-    let currentCardIndex = 0;
-    
     let draftSessionCards = []; 
     
-    let quizQueue = []; 
-    let currentQuizIndex = 0;
-    let quizScore = 0;
+    let prepMode = 'flashcards';
+    let labLang = studyLang;
+    let labTitle = "";
 
     let aiCache = JSON.parse(localStorage.getItem('dil_ai_cache')) || {}; 
     let chatHistoryVault = JSON.parse(localStorage.getItem('dil_chat_history')) || {}; 
@@ -49,26 +41,58 @@ document.addEventListener('DOMContentLoaded', () => {
     // YENİ PROMPT KURALI (HTML zorlamasını kaldırdık, yapay zeka serbestçe Markdown tablo yapabilir, biz çevireceğiz)
     const STRICT_PROMPT_RULE = " Gereksiz selamlama, giriş veya kapanış cümleleri KESİNLİKLE KULLANMA. Doğrudan konuya gir, net ve öz ol ama tüm detayları ver.";
 
+    // Açılan pencereler telefonun geri tuşuyla kapanır
+    const layers = {};
+    const openLayer = (name, el) => { el.classList.remove('hidden'); if (!layers[name]) layers[name] = U.layer(() => { layers[name] = null; el.classList.add('hidden'); }); };
+    const closeLayer = (name) => { if (layers[name]) layers[name](); };
+
     renderStoryList();
     renderNotesList();
+    const sameLang = (v) => !v.lang || v.lang === studyLang;
+    const saveVault = () => localStorage.setItem('myVault', JSON.stringify(vault));
+    const saveSessions = () => {
+        // Hafıza dolarsa en eski oturumlardan vazgeç
+        while (true) {
+            try { localStorage.setItem('dil_study_sessions', JSON.stringify(studySessionsVault)); return; }
+            catch (e) { if (!studySessionsVault.length) return; studySessionsVault.pop(); }
+        }
+    };
     window.__app = {
         getVault: () => vault,
-        start: (arr) => initStudySession(arr, true, 'flashcards'),
-        startSentences: (arr) => initStudySession(arr, true, 'sentence-quiz'),
+        getLangVault: () => vault.filter(sameLang),
         ai: (cacheKey, prompt, expectJson) => callGemini(cacheKey, prompt, expectJson),
+        md: (t) => formatTextToHTML(t),
+        setKeys: (raw) => {
+            localStorage.setItem('gemini_api_keys', raw);
+            API_KEYS = raw.split(',').map(k => k.trim()).filter(Boolean); currentKeyIndex = 0;
+            document.getElementById('api-key-input').value = raw;
+            return API_KEYS.length;
+        },
+        setStudyLang: (l) => { studyLang = l; localStorage.setItem('studyLang', l); document.getElementById('study-language').value = l; },
         addCards: (cards) => {
             let added = 0;
             cards.forEach(c => {
-                if (c && c.frontWord && !vault.some(v => v.frontWord.toLowerCase() === c.frontWord.toLowerCase())) { vault.unshift(c); added++; }
+                if (c && c.frontWord && !vault.some(v => v.frontWord.toLowerCase() === c.frontWord.toLowerCase() && (v.lang || c.lang) === c.lang)) { vault.unshift(c); added++; }
             });
-            if (added > 0) { localStorage.setItem('myVault', JSON.stringify(vault)); checkFlashcardState(); }
+            if (added > 0) saveVault();
             return added;
         },
+        updateCard: (id, patch) => { const c = vault.find(v => v.id === id); if (c) { Object.assign(c, patch); saveVault(); } return c; },
+        removeCards: (ids) => { vault = vault.filter(v => !ids.includes(v.id)); saveVault(); },
         addStory: (title, content) => {
             storyVault.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title: title, content: content, lang: studyLang, prompt: 'Kendi metnim', isWorked: false });
             localStorage.setItem('myStories', JSON.stringify(storyVault));
             renderStoryList();
-        }
+        },
+        saveSession: (cards) => {
+            const dateStr = new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            studySessionsVault.unshift({ id: Date.now(), dateStr: dateStr, cards: cards });
+            if (studySessionsVault.length > 50) studySessionsVault.pop();
+            saveSessions();
+        },
+        pick: (mode) => { prepMode = mode; openPrepModal(false); },
+        pickRandom: (mode) => { prepMode = mode; openPrepModal(true); },
+        lab: () => ({ title: labTitle, lang: labLang, text: sessionStorage.getItem('activeLabText') || '' })
     };
 
     // --- YENİ EKLENEN: MARKDOWN TO HTML PARSER (TABLO ÇÖZÜCÜ) ---
@@ -108,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 parts[i] = parts[i].replace(/\n/g, '<br>');
             }
         }
-        return parts.join('');
+        return U.clean(parts.join(''));
     }
 
     // --- NAVİGASYON ---
@@ -121,10 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const target = btn.getAttribute('data-target');
         document.getElementById(target).classList.add('active');
         
-        if (target === 'tab-vocab') { 
-            document.querySelector('[data-sub="sub-kelimeler"]').click(); 
-            checkFlashcardState();
-        }
+        if (target === 'tab-vocab') document.querySelector('[data-sub="sub-kelimeler"]').click();
+        window.scrollTo(0, 0);
     }));
 
     const subNavBtns = document.querySelectorAll('.sub-nav-btn');
@@ -137,27 +159,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     // --- REHBER MODALI ---
-    document.getElementById('btn-open-guide').addEventListener('click', () => { document.getElementById('guide-modal').classList.remove('hidden'); });
-    document.getElementById('btn-close-guide').addEventListener('click', () => { document.getElementById('guide-modal').classList.add('hidden'); });
+    document.getElementById('btn-open-guide').addEventListener('click', () => { openLayer('guide-modal', document.getElementById('guide-modal')); });
+    document.getElementById('btn-close-guide').addEventListener('click', () => { closeLayer('guide-modal'); });
 
     // --- AYARLAR VE GELİŞMİŞ HAFIZA SİLİCİ ---
     document.getElementById('btn-save-key').addEventListener('click', () => {
         const keysInput = document.getElementById('api-key-input').value.trim();
-        if (keysInput) { 
-            localStorage.setItem('gemini_api_keys', keysInput); 
-            API_KEYS = keysInput.split(',').map(k => k.trim()).filter(k => k !== "");
-            currentKeyIndex = 0; alert(`${API_KEYS.length} adet API Anahtarı sisteme kaydedildi!`); 
-        }
+        if (keysInput) { const n = window.__app.setKeys(keysInput); alert(n > 1 ? `${n} anahtar kaydedildi.` : 'Anahtar kaydedildi.'); }
     });
     if (rawKeys) document.getElementById('api-key-input').value = rawKeys;
 
     document.getElementById('native-language').addEventListener('change', (e) => { nativeLang = e.target.value; localStorage.setItem('nativeLang', nativeLang); });
-    document.getElementById('study-language').addEventListener('change', (e) => { studyLang = e.target.value; localStorage.setItem('studyLang', studyLang); });
+    document.getElementById('study-language').addEventListener('change', (e) => { studyLang = e.target.value; localStorage.setItem('studyLang', studyLang); renderStoryList(); if (window.renderPool) window.renderPool(); if (window.renderToday) window.renderToday(); });
     
-    document.getElementById('btn-open-delete-modal').addEventListener('click', () => { document.getElementById('delete-modal').classList.remove('hidden'); });
-    document.getElementById('btn-cancel-del').addEventListener('click', () => { document.getElementById('delete-modal').classList.add('hidden'); });
+    document.getElementById('btn-open-delete-modal').addEventListener('click', () => { openLayer('delete-modal', document.getElementById('delete-modal')); });
+    document.getElementById('btn-cancel-del').addEventListener('click', () => { closeLayer('delete-modal'); });
 
-    document.getElementById('btn-confirm-del').addEventListener('click', () => {
+    document.getElementById('btn-confirm-del').addEventListener('click', async () => {
         const delCache = document.getElementById('chk-del-cache').checked;
         const delChat = document.getElementById('chk-del-chat').checked;
         const delStories = document.getElementById('chk-del-stories').checked;
@@ -167,16 +185,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!delCache && !delChat && !delStories && !delVault && !delNotes && !delSessions) { alert("Lütfen silmek için listeden en az bir öğe seçin."); return; }
 
-        if(confirm("Seçtiğin veriler tamamen silinecek ve bu işlem GERİ ALINAMAZ. Emin misin?")) {
+        if (await U.ask("Seçtiğin veriler tamamen silinecek. Bu işlem geri alınamaz.", { title: "Verileri sil?", yes: "Sil", danger: true })) {
             if (delCache) { aiCache = {}; localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache)); }
             if (delChat) { chatHistoryVault = {}; localStorage.setItem('dil_chat_history', JSON.stringify(chatHistoryVault)); }
             if (delStories) { storyVault = []; localStorage.setItem('myStories', JSON.stringify(storyVault)); renderStoryList(); }
-            if (delVault) { vault = []; sessionVault = []; localStorage.setItem('myVault', JSON.stringify(vault)); checkFlashcardState(); }
+            if (delVault) { vault = []; saveVault(); ['dil_srs', 'dil_mistakes'].forEach(k => localStorage.removeItem(k)); if (window.renderPool) window.renderPool(); }
             if (delNotes) { notesVault = []; localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList(); }
             if (delSessions) { studySessionsVault = []; localStorage.setItem('dil_study_sessions', JSON.stringify(studySessionsVault)); }
             
             alert("Seçilen veriler cihazınızdan başarıyla silindi!");
-            document.getElementById('delete-modal').classList.add('hidden');
+            closeLayer('delete-modal');
             document.querySelectorAll('#delete-modal input[type="checkbox"]').forEach(chk => chk.checked = false);
         }
     });
@@ -195,72 +213,81 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --- TTS (SESLENDİRME) YARDIMCISI ---
-    window.playAudio = (text, languageName) => {
-        if(!text) return;
-        const ut = new SpeechSynthesisUtterance(text);
-        let langCode = 'de-DE'; 
-        if(languageName === 'İngilizce') langCode = 'en-US';
-        else if(languageName === 'İspanyolca') langCode = 'es-ES';
-        else if(languageName === 'Fransızca') langCode = 'fr-FR';
-        ut.lang = langCode;
-        speechSynthesis.speak(ut);
-    };
+    window.playAudio = (text, languageName) => U.speak(text, languageName);
 
     // --- OTOMATİK SEÇİM ÇEVİRİSİ (TOOLTIP) ---
-    document.addEventListener('mouseup', async (e) => {
-        const tooltip = document.getElementById('selection-tooltip');
-        if (e.target.id === 'selection-tooltip' || e.target.closest('#selection-tooltip')) return; 
-        
-        const selection = window.getSelection().toString().trim();
-        if (selection.length > 0 && selection.length < 60) {
-            tooltip.innerText = "Çevriliyor...";
-            tooltip.style.left = `${e.pageX}px`;
-            tooltip.style.top = `${e.pageY - 35}px`;
+    let selTimer = null;
+    document.addEventListener('selectionchange', () => {
+        clearTimeout(selTimer);
+        selTimer = setTimeout(async () => {
+            const tooltip = document.getElementById('selection-tooltip');
+            const sel = window.getSelection();
+            const text = sel ? sel.toString().trim() : "";
+            const node = sel && sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement);
+            if (!text || text.length >= 80 || !node || !node.closest('.tl, .sentence-text, .story-text') || node.closest('input, textarea')) { tooltip.classList.add('hidden'); return; }
+            if (API_KEYS.length === 0) return;
+            const r = sel.getRangeAt(0).getBoundingClientRect();
+            tooltip.textContent = "Çevriliyor";
+            tooltip.style.left = `${Math.min(Math.max(r.left + r.width / 2, 90), innerWidth - 90) + scrollX}px`;
+            tooltip.style.top = `${r.bottom + scrollY + 12}px`;
             tooltip.classList.remove('hidden');
-            
-            const prompt = `Lütfen "${selection}" kelimesini/ifadesini ${nativeLang} diline çevir. Sadece karşılığını yaz, hiçbir ek açıklama veya noktalama işareti koyma.`;
-            const trans = await callGemini(`sel_trans_${studyLang}_${selection}`, prompt, false);
-            
-            if (trans) {
-                tooltip.innerHTML = `${trans} <i class="fa-solid fa-volume-high" style="margin-left:5px;"></i>`;
-                tooltip.onclick = () => { playAudio(selection, studyLang); };
-            } else {
-                tooltip.classList.add('hidden');
-            }
-        } else {
-            tooltip.classList.add('hidden');
-        }
+            const trans = await callGemini(`sel_trans_${studyLang}_${text}`, `Lütfen "${text}" kelimesini/ifadesini ${nativeLang} diline çevir. Sadece karşılığını yaz, hiçbir ek açıklama veya noktalama işareti koyma.`, false);
+            if (trans && window.getSelection().toString().trim() === text) {
+                tooltip.innerHTML = U.esc(trans) + ' ' + U.icon('volume-high');
+                tooltip.onclick = () => playAudio(text, studyLang);
+            } else tooltip.classList.add('hidden');
+        }, 450);
     });
 
     // --- AKILLI AI MOTORU ---
+    // Birinci tercih ayarlardan gelir; model kapatılmış ya da kotası dolmuşsa sıradaki denenir
+    const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash', 'gemini-2.5-flash-lite'];
+    const modelOrder = () => { const m = localStorage.getItem('dil_model'); return m && MODELS.includes(m) ? [m, ...MODELS.filter(x => x !== m)] : MODELS; };
+
+    function storeCache(cacheKey, resultText) {
+        if (!cacheKey) return;
+        aiCache[cacheKey] = resultText;
+        try { localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache)); }
+        catch (e) {
+            const ks = Object.keys(aiCache); ks.slice(0, Math.ceil(ks.length * 0.3)).forEach(k => delete aiCache[k]);
+            try { localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache)); } catch (e2) { }
+        }
+    }
+
     async function callGemini(cacheKey, prompt, expectJson = false) {
-        if (cacheKey && aiCache[cacheKey]) return aiCache[cacheKey]; 
-        if (API_KEYS.length === 0) { alert("Lütfen Ayarlar'dan API Key girin!"); return null; }
-        
-        let attempts = 0; 
+        if (cacheKey && aiCache[cacheKey]) return aiCache[cacheKey];
+        if (API_KEYS.length === 0) { alert("Yapay zeka için önce Ayarlar'dan API anahtarını ekle."); return null; }
+
         const payload = { contents: [{ parts: [{ text: prompt }] }] };
         if (expectJson) payload.generationConfig = { responseMimeType: "application/json" };
+        let problem = "";
 
-        while (attempts < API_KEYS.length) {
-            let activeKey = API_KEYS[currentKeyIndex];
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
-            try {
-                const response = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': activeKey }, body: JSON.stringify(payload) });
-                const data = await response.json();
-                
+        for (const model of modelOrder()) {
+            for (let k = 0; k < API_KEYS.length; k++) {
+                let data;
+                try {
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEYS[currentKeyIndex] }, body: JSON.stringify(payload) });
+                    data = await response.json();
+                } catch (error) { return null; }
+
                 if (data.error) {
-                    if (data.error.message.toLowerCase().includes("quota") || data.error.code === 429) {
-                        currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length; attempts++; continue; 
-                    } else { alert("API Hatası: " + data.error.message); return null; }
+                    const code = data.error.code, msg = String(data.error.message || "");
+                    if (code === 429 || /quota/i.test(msg)) { problem = "quota"; currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length; continue; }
+                    if (code === 401 || code === 403 || /api key/i.test(msg)) { problem = "key"; currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length; continue; }
+                    problem = msg; break; // model yok ya da yoğun: sıradaki modele geç
                 }
-                if (data.candidates && data.candidates[0]) {
-                    let resultText = data.candidates[0].content.parts[0].text;
-                    if (cacheKey) { aiCache[cacheKey] = resultText; try { localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache)); } catch (e) { const ks = Object.keys(aiCache); ks.slice(0, Math.ceil(ks.length * 0.3)).forEach(k => delete aiCache[k]); try { localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache)); } catch (e2) { aiCache = {}; } } }
-                    return resultText;
-                }
-            } catch (error) { return null; }
+                const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+                const resultText = parts ? parts.filter(p => p.text && !p.thought).map(p => p.text).join('') : "";
+                if (resultText) { storeCache(cacheKey, resultText); return resultText; }
+                problem = "empty"; break;
+            }
+            if (problem === "key") break;
         }
-        alert("Kotan doldu!"); return null;
+        alert(problem === "quota" ? "Günlük ücretsiz kotan doldu. Yarın yenilenir ya da Ayarlar'dan ikinci bir anahtar ekleyebilirsin."
+            : problem === "key" ? "API anahtarı kabul edilmedi. Ayarlar'dan anahtarını kontrol et."
+            : problem === "empty" ? "Yapay zeka bu isteğe yanıt vermedi. Farklı bir ifadeyle dene."
+            : "Yapay zeka şu an yanıt vermiyor: " + problem);
+        return null;
     }
 
     // --- STÜDYO: HİKAYE ÜRETİMİ ---
@@ -268,61 +295,61 @@ document.addEventListener('DOMContentLoaded', () => {
         const input = document.getElementById('story-prompt').value.trim();
         const count = document.getElementById('story-count').value || 1;
         const btn = document.getElementById('btn-generate-story');
-        if (!input) return;
+        if (!input) { document.getElementById('story-prompt').focus(); alert("Önce bir konu yaz ya da önerilerden birine dokun."); return; }
+        if (!U.needKey()) return;
 
-        btn.innerText = "Üretiliyor..."; btn.disabled = true;
-        const _lvl = localStorage.getItem('dil_level') || 'A1-A2';
+        btn.innerText = "Üretiliyor"; btn.disabled = true;
+        const _lvl = document.getElementById('pro-lv').value || 'A1-A2';
         const _lenMap = { kisa: 'yaklaşık 100 kelimelik kısa', orta: 'yaklaşık 200 kelimelik orta uzunlukta', uzun: 'yaklaşık 350 kelimelik uzun' };
         const _len = _lenMap[localStorage.getItem('dil_len')] || 'kısa';
-        const prompt = `Lütfen "${input}" konusunda, ${studyLang} dilinde ${_lvl} seviyesinde ${count} adet farklı ${_len} hikaye yaz. SADECE JSON formatında bir dizi döndür. Format: [{"title": "Hikaye Başlığı", "content": "Hikaye metni..."}]`;
+        const _useWords = document.getElementById('chk-use-words');
+        const _words = _useWords && _useWords.checked && window.storyWords ? window.storyWords() : [];
+        const _wordRule = _words.length ? ` Hikayelerde şu kelimeleri doğal biçimde geçir: ${_words.join(', ')}.` : "";
+        const prompt = `Lütfen "${input}" konusunda, ${studyLang} dilinde ${_lvl} seviyesinde ${count} adet farklı ${_len} hikaye yaz.${_wordRule} SADECE JSON formatında bir dizi döndür. Format: [{"title": "Hikaye Başlığı", "content": "Hikaye metni..."}]`;
 
         const responseText = await callGemini(null, prompt, true);
-        btn.innerText = "Hikaye Üret"; btn.disabled = false;
+        btn.innerText = "Hikaye üret"; btn.disabled = false;
 
-        if (!responseText) { alert("Hikaye üretilemedi."); return; }
+        if (!responseText) return;
         try {
-            const stories = JSON.parse(responseText);
+            let stories = U.parseJson(responseText); if (!Array.isArray(stories)) stories = [stories];
+            stories = stories.filter(x => x && x.content); if (!stories.length) throw new Error('empty');
             stories.forEach(story => {
-                storyVault.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title: story.title, content: story.content, lang: studyLang, prompt: input, isWorked: false });
+                storyVault.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), title: story.title, content: story.content, lang: studyLang, level: _lvl, prompt: input, isWorked: false });
             });
             localStorage.setItem('myStories', JSON.stringify(storyVault));
             renderStoryList();
-        } catch(e) { alert("JSON Hatası."); }
+            alert(stories.length > 1 ? `${stories.length} hikaye kütüphanene eklendi.` : "Hikaye kütüphanene eklendi.");
+            if (window.renderToday) window.renderToday();
+        } catch(e) { alert("Hikaye okunamadı. Tekrar üretmeyi dene."); }
     });
 
     function renderStoryList() {
-        const listContainer = document.getElementById('story-list-container');
-        if (storyVault.length === 0) { listContainer.innerHTML = '<div class="empty-vault-msg">Henüz kayıtlı hikaye yok. Yukarıdan üretin.</div>'; return; }
-        listContainer.innerHTML = '';
-        storyVault.forEach(story => {
-            const div = document.createElement('div'); 
-            const workedClass = story.isWorked ? ' worked' : '';
-            const workedIcon = story.isWorked ? '<i class="fa-solid fa-check-double" style="margin-right:5px; font-size:12px;"></i> ' : '';
-            
-            div.className = `story-item${workedClass}`;
-            div.innerHTML = `
-                <div class="story-header" onclick="toggleStory(${story.id})">
-                    <div class="story-item-title"><i class="fa-solid fa-book"></i> ${workedIcon}${story.title}</div>
-                    <div>
-                        <button class="mini-btn" style="background:transparent; color:var(--secondary-color);" onclick="event.stopPropagation(); showPrompt('${story.prompt || "Bilgi yok."}')"><i class="fa-solid fa-circle-question"></i></button>
-                        <button class="mini-btn" style="background:transparent; color:#cf6679;" onclick="event.stopPropagation(); deleteStory(${story.id})"><i class="fa-solid fa-trash"></i></button>
-                    </div>
+        const box = document.getElementById('story-list-container');
+        const list = storyVault.filter(s => !s.lang || s.lang === studyLang), other = storyVault.length - list.length;
+        if (!list.length) box.innerHTML = '<div class="empty">' + U.icon('book-open') + '<b>Kütüphanen boş</b><span>Yukarıya bir konu yaz, sana uygun seviyede hikaye üretilsin.</span></div>';
+        else box.innerHTML = list.map(s => {
+            const n = String(s.content).trim().split(/\s+/).length;
+            return `<article class="story-item${s.isWorked ? ' worked' : ''}">
+                <div class="story-header" onclick="toggleStory(${s.id})">
+                    <div class="story-item-title"><span class="tl">${U.esc(s.title)}</span><small>${s.level ? U.esc(s.level) + ', ' : ''}${n} kelime${s.isWorked ? ', okundu' : ''}</small></div>
+                    ${U.icon('chevron-down')}
                 </div>
-                <div class="story-content-box hidden" id="story-content-${story.id}">
-                    <p style="margin-bottom: 15px;">${story.content}</p>
-                    <button class="action-btn mini" style="width:100%;" onclick="sendToLab(${story.id})"><i class="fa-solid fa-flask"></i> Laboratuvara Aktar</button>
+                <div class="story-content-box hidden" id="story-content-${s.id}">
+                    <p class="story-text">${U.esc(s.content).replace(/\n+/g, '<br><br>')}</p>
+                    <button class="btn primary wide" onclick="sendToLab(${s.id})">Lab'da oku ve incele</button>
+                    <div class="row2"><button class="linkbtn" onclick="showPrompt(${s.id})">Konu bilgisi</button><button class="linkbtn danger" onclick="deleteStory(${s.id})">Sil</button></div>
                 </div>
-            `;
-            listContainer.appendChild(div);
-        });
+            </article>`;
+        }).join('');
+        if (other) box.insertAdjacentHTML('beforeend', `<p class="muted small center">Başka dillerde ${other} hikayen daha var. Görmek için Ayarlar'dan öğrenilen dili değiştir.</p>`);
     }
 
     window.toggleStory = (id) => {
         const contentBox = document.getElementById(`story-content-${id}`);
         if (contentBox.classList.contains('hidden')) {
             document.querySelectorAll('.story-content-box').forEach(el => el.classList.add('hidden')); 
-            contentBox.classList.remove('hidden');
-            history.pushState({ storyOpen: id }, ""); 
+            contentBox.classList.remove('hidden'); 
         } else {
             contentBox.classList.add('hidden');
         }
@@ -332,58 +359,108 @@ document.addEventListener('DOMContentLoaded', () => {
         const story = storyVault.find(s => s.id === id);
         if(story) {
             story.isWorked = true; localStorage.setItem('myStories', JSON.stringify(storyVault)); renderStoryList(); 
-            document.querySelector('[data-target="tab-lab"]').click(); prepareLabText(story.content);
+            document.querySelector('[data-target="tab-lab"]').click(); prepareLabText(story.content, false, story.title, story.lang);
         }
     };
 
-    window.showPrompt = (promptText) => { alert("Bu hikaye şu komutla oluşturuldu:\n\n" + promptText); };
-    window.deleteStory = (id) => { if(confirm("Hikayeyi silmek istediğine emin misin?")) { storyVault = storyVault.filter(s => s.id !== id); localStorage.setItem('myStories', JSON.stringify(storyVault)); renderStoryList(); } };
+    window.showPrompt = (id) => { const st = storyVault.find(x => x.id === id); alert("Konu: " + ((st && st.prompt) || "Bilgi yok.")); };
+    window.deleteStory = async (id) => { if (await U.ask("Bu hikaye kütüphanenden kaldırılacak.", { title: "Hikayeyi sil?", yes: "Sil", danger: true })) { storyVault = storyVault.filter(s => s.id !== id); localStorage.setItem('myStories', JSON.stringify(storyVault)); renderStoryList(); } };
 
     // --- LAB: CÜMLE ANALİZİ ---
-    async function prepareLabText(text, isRestore = false) {
-        sessionStorage.setItem('activeLabText', text);
-        currentStoryAnalysisData = {}; 
-        const labContainer = document.getElementById('text-container');
-        labContainer.innerHTML = '';
-        
-        const topActionsDiv = document.createElement('div');
-        topActionsDiv.style.marginBottom = "25px"; topActionsDiv.style.textAlign = "center";
-        
-        const btnExtractAll = document.createElement('button');
-        btnExtractAll.className = 'action-btn'; btnExtractAll.style.width = "100%"; btnExtractAll.style.padding = "15px";
-        btnExtractAll.innerHTML = '<i class="fa-solid fa-list-check"></i> Tüm Hikayedeki Kelimeleri Ayıkla';
-        btnExtractAll.addEventListener('click', () => openDrawer(text, 'extract-all'));
-        
-        topActionsDiv.appendChild(btnExtractAll); labContainer.appendChild(topActionsDiv);
+    let showTrans = localStorage.getItem('dil_lab_trans') === '1';
+    let readingAll = false;
 
-        const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    async function paintTranslation(sent) {
+        const b = [...document.querySelectorAll('#text-container .sentence-block')].find(x => x.dataset.sent === sent);
+        const d = currentStoryAnalysisData[sent]; if (!b) return;
+        let t = b.querySelector('.sentence-tr');
+        if (!t) { t = document.createElement('p'); t.className = 'sentence-tr'; b.querySelector('.sentence-text').after(t); }
+        if (d && d.translation) { t.textContent = d.translation; return; }
+        t.textContent = 'Çevriliyor';
+        const r = await callGemini(`trans_${labLang}_${hashStr(sent)}`, `Şu ${labLang} cümlesini ${nativeLang} diline çevir: "${sent}"` + STRICT_PROMPT_RULE, false);
+        if (r) t.textContent = r; else t.remove();
+    }
 
-        sentences.forEach((sentText) => {
-            const cleanSent = sentText.trim();
-            if(!cleanSent) return;
-            const block = document.createElement('div'); block.className = 'sentence-block';
-            
-            const textSpan = document.createElement('span'); textSpan.className = 'sentence-text'; textSpan.innerText = cleanSent;
-            block.appendChild(textSpan);
+    function toggleTranslation(sent, block) {
+        const t = block.querySelector('.sentence-tr');
+        if (t) t.remove(); else paintTranslation(sent);
+    }
 
-            const actionsDiv = document.createElement('div'); actionsDiv.className = 'sentence-actions';
-            
-            const btnTTS = document.createElement('button'); btnTTS.className = 'btn-action-sm action-tts'; btnTTS.innerHTML = '<i class="fa-solid fa-volume-high"></i> Dinle';
-            btnTTS.addEventListener('click', () => playAudio(cleanSent, studyLang));
+    // Kelimeye dokununca: önce hazır analize, sonra havuza, en son yapay zekaya bakar
+    async function openWord(token, sent) {
+        const key = U.low(token), words = (currentStoryAnalysisData[sent] || {}).words || [];
+        const strip = w => { const a = U.article(w, labLang); return U.low(a ? a.rest : w); };
+        const stem = w => strip(w).slice(0, Math.max(3, Math.min(strip(w).length, key.length) - 2));
+        let hit = words.find(w => w && w.word && strip(w.word) === key) || words.find(w => w && w.word && key.length > 3 && strip(w.word).length > 3 && key.startsWith(stem(w.word)));
+        if (!hit) { const v = vault.find(v => (v.lang || labLang) === labLang && (strip(v.frontWord) === key || U.low(v.blank) === key)); if (v) hit = { word: v.frontWord, translation: v.backTranslation, pos: v.pos, details: v.regularity, example: v.example, example_tr: v.backExample }; }
+        const s = U.sheet(token, '');
+        const draw = (w) => {
+            const have = vault.some(v => (v.lang || labLang) === labLang && U.low(v.frontWord) === U.low(w.word));
+            s.body.innerHTML = `<div class="word-head"><button class="listen" aria-label="Dinle">${U.icon('volume-high')}</button><div><div class="word-big tl">${U.wordHTML(w.word, labLang)}</div><div class="muted">${U.esc(w.pos || '')}</div></div></div>
+                <p class="word-tr">${U.esc(w.translation || '')}</p>${w.details ? `<div class="rich word-det">${formatTextToHTML(w.details)}</div>` : ''}
+                <button class="btn primary wide" ${have ? 'disabled' : ''}>${have ? 'Havuzunda var' : 'Havuza ekle'}</button>`;
+            s.q('.listen').onclick = () => U.speak(w.word, labLang);
+            s.q('.btn').onclick = () => {
+                window.__app.addCards([{ id: Date.now(), lang: labLang, frontWord: w.word, pos: w.pos, regularity: w.details, example: sent, backTranslation: w.translation, backExample: (currentStoryAnalysisData[sent] || {}).translation || '-', blank: token }]);
+                s.close(); alert(`“${w.word}” havuza eklendi.`);
+            };
+        };
+        if (hit) { draw(hit); return; }
+        if (!API_KEYS.length) { s.body.innerHTML = '<p class="muted">Bu kelimenin çevirisi için Ayarlar\'dan API anahtarını ekle.</p>'; return; }
+        s.body.innerHTML = '<p class="muted loading">Anlamı getiriliyor</p>';
+        const r = U.parseJson(await callGemini(`word_${labLang}_${key}_${hashStr(sent)}`, `${labLang} "${sent}" cümlesindeki "${token}" kelimesini açıkla. SADECE JSON nesnesi döndür: {"word":"sözlük hali (isimse artikeliyle, fiilse mastar)","translation":"${nativeLang} karşılığı, en fazla 4 kelime","pos":"kelime türü","details":"en fazla 2 kısa cümle dilbilgisi notu"}`, true));
+        if (!s.open()) return;
+        const w = Array.isArray(r) ? r[0] : r;
+        if (w && w.word) draw(w); else s.body.innerHTML = '<p class="muted">Anlam getirilemedi. Tekrar dokunarak dene.</p>';
+    }
 
-            const btnTrans = document.createElement('button'); btnTrans.className = 'btn-action-sm'; btnTrans.innerHTML = '<i class="fa-solid fa-language"></i> Çevir';
-            btnTrans.addEventListener('click', () => openDrawer(cleanSent, 'translate'));
-            
-            const btnGrammar = document.createElement('button'); btnGrammar.className = 'btn-action-sm'; btnGrammar.innerHTML = '<i class="fa-solid fa-magnifying-glass"></i> İncele';
-            btnGrammar.addEventListener('click', () => openDrawer(cleanSent, 'grammar'));
+    function readAll() {
+        const blocks = [...document.querySelectorAll('#text-container .sentence-block')], btn = document.getElementById('lab-play');
+        const stop = () => { readingAll = false; U.hush(); blocks.forEach(b => b.classList.remove('reading')); btn.innerHTML = U.icon('play') + ' Dinle'; };
+        if (readingAll) return stop();
+        readingAll = true; btn.innerHTML = U.icon('stop') + ' Durdur';
+        let i = 0;
+        const step = () => {
+            blocks.forEach(b => b.classList.remove('reading'));
+            if (!readingAll || i >= blocks.length || !blocks[i].isConnected) return stop();
+            const b = blocks[i++]; b.classList.add('reading'); b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            U.speak(b.dataset.sent, labLang, { end: () => { if (readingAll) setTimeout(step, 250); } });
+        };
+        step();
+    }
 
-            const btnExtract = document.createElement('button'); btnExtract.className = 'btn-action-sm extract'; btnExtract.innerHTML = '<i class="fa-solid fa-list-check"></i> Ayıkla';
-            btnExtract.addEventListener('click', () => openDrawer(cleanSent, 'extract'));
+    async function prepareLabText(text, isRestore = false, title = '', lang = studyLang) {
+        if (readingAll) { readingAll = false; U.hush(); }
+        labLang = lang || studyLang; labTitle = title || '';
+        sessionStorage.setItem('activeLabText', text); sessionStorage.setItem('activeLabTitle', labTitle); sessionStorage.setItem('activeLabLang', labLang);
+        currentStoryAnalysisData = {};
+        const box = document.getElementById('text-container');
+        const code = (U.LANGS[labLang] || {}).code || 'de';
+        box.innerHTML = `${labTitle ? `<h3 class="lab-title tl" lang="${code}">${U.esc(labTitle)}</h3>` : ''}
+            <div class="lab-tools hscroll"><button class="chip" id="lab-play">${U.icon('play')} Dinle</button><button class="chip${showTrans ? ' on' : ''}" id="lab-trans">${U.icon('language')} Çeviriler</button><button class="chip" id="lab-words">${U.icon('list-check')} Tüm kelimeler</button><button class="chip" id="lab-quiz">${U.icon('circle-question')} Anladın mı?</button></div>`;
+        document.getElementById('lab-play').onclick = readAll;
+        document.getElementById('lab-words').onclick = () => openDrawer(text, 'extract-all');
+        document.getElementById('lab-quiz').onclick = () => window.textQuiz && window.textQuiz(text, labLang);
+        document.getElementById('lab-trans').onclick = (e) => {
+            showTrans = !showTrans; localStorage.setItem('dil_lab_trans', showTrans ? '1' : '0'); e.currentTarget.classList.toggle('on', showTrans);
+            document.querySelectorAll('.sentence-block').forEach(b => { const t = b.querySelector('.sentence-tr'); if (!showTrans) { if (t) t.remove(); } else if (currentStoryAnalysisData[b.dataset.sent]) paintTranslation(b.dataset.sent); });
+        };
 
-            actionsDiv.appendChild(btnTTS); actionsDiv.appendChild(btnTrans); actionsDiv.appendChild(btnGrammar); actionsDiv.appendChild(btnExtract);
-            block.appendChild(actionsDiv); labContainer.appendChild(block);
+        U.sentences(text).forEach((sent) => {
+            const block = document.createElement('div'); block.className = 'sentence-block'; block.dataset.sent = sent;
+            const p = document.createElement('p'); p.className = 'sentence-text'; p.lang = code;
+            // Her sözcük dokunulabilir
+            sent.split(/([\p{L}\p{M}]+(?:['’-][\p{L}\p{M}]+)*)/u).forEach((part, i) => {
+                if (i % 2) { const w = document.createElement('span'); w.className = 'w'; w.textContent = part; w.onclick = () => { if (!String(getSelection()).trim()) openWord(part, sent); }; p.appendChild(w); }
+                else if (part) p.appendChild(document.createTextNode(part));
+            });
+            block.appendChild(p);
+            const row = document.createElement('div'); row.className = 'sentence-actions';
+            [['volume-high', 'Dinle', () => U.speak(sent, labLang)], ['language', 'Çevir', () => toggleTranslation(sent, block)], ['magnifying-glass', 'İncele', () => openDrawer(sent, 'grammar')], ['list-check', 'Ayıkla', () => openDrawer(sent, 'extract')]].forEach(([ic, label, fn]) => {
+                const b = document.createElement('button'); b.className = 'act'; b.innerHTML = U.icon(ic) + '<span>' + label + '</span>'; b.onclick = fn; row.appendChild(b);
+            });
+            block.appendChild(row); box.appendChild(block);
         });
-
         autoAnalyzeFullStory(text);
     }
 
@@ -395,13 +472,12 @@ document.addEventListener('DOMContentLoaded', () => {
     // Hikayeyi 4'er cümlelik parçalara bölüp sırayla analiz eder; hazır olan cümlelerin butonları anında açılır
     async function autoAnalyzeFullStory(fullText) {
         const run = ++analysisRun;
-        const sentences = (fullText.match(/[^.!?]+[.!?]+/g) || [fullText]).map(s => s.trim()).filter(Boolean);
+        const sentences = U.sentences(fullText);
         const blockOf = {};
-        document.querySelectorAll('#text-container .sentence-block').forEach(b => { const t = b.querySelector('.sentence-text'); if (t) blockOf[t.innerText.trim()] = b; });
+        document.querySelectorAll('#text-container .sentence-block').forEach(b => { const t = b.querySelector('.sentence-text'); if (t) blockOf[b.dataset.sent] = b; });
         const setBlock = (sent, ready) => {
             const b = blockOf[sent]; if (!b) return;
             b.classList.toggle('pending-analysis', !ready);
-            b.querySelectorAll('.sentence-actions button:not(.action-tts)').forEach(x => { x.disabled = !ready; });
         };
         sentences.forEach(s => setBlock(s, false));
 
@@ -409,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let done = 0, failed = 0;
         const show = () => {
             statusBadge.classList.remove('hidden', 'success');
-            statusBadge.innerHTML = `<i class="fa-solid fa-spinner"></i> <span>Analiz hazırlanıyor: ${done}/${sentences.length} cümle hazır</span>`;
+            statusBadge.innerHTML = `<i class="fa-solid fa-spinner"></i> <span>Analiz hazırlanıyor, ${done}/${sentences.length} cümle hazır. Bu sırada okuyabilirsin.</span>`;
         };
         show();
 
@@ -419,12 +495,12 @@ document.addEventListener('DOMContentLoaded', () => {
         for (let ci = 0; ci < chunks.length; ci++) {
             if (run !== analysisRun) return;
             const chunk = chunks[ci];
-            const cacheKey = `chunk_${studyLang}_${hashStr(chunk.join('|'))}`;
+            const cacheKey = `chunk_${labLang}_${hashStr(chunk.join('|'))}`;
             const cached = !!aiCache[cacheKey];
 
             if (!cached && API_KEYS.length === 0) { chunk.forEach(s => setBlock(s, true)); failed += chunk.length; continue; }
 
-            const prompt = `Şu ${studyLang} dilindeki cümleleri SIRASIYLA ve her birini ayrı ayrı analiz et: ${JSON.stringify(chunk)}. 
+            const prompt = `Şu ${labLang} dilindeki cümleleri SIRASIYLA ve her birini ayrı ayrı analiz et: ${JSON.stringify(chunk)}. 
             SADECE JSON formatında, verdiğim cümle sayısı kadar elemanlı bir dizi döndür. 
             DİKKAT: 'grammar' ve 'details' alanlarında metni maddeler halinde çok detaylı organize et. JSON bozulmaması için özelliklere style vb. yazarken SADECE TEK TIRNAK kullan.
             Format şu şekilde olmalı: 
@@ -442,14 +518,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (run !== analysisRun) return;
                 const resp = await callGemini(cacheKey, prompt, true);
                 if (run !== analysisRun) return;
-                try { const p = JSON.parse(resp); if (Array.isArray(p) && p.length) arr = p; } catch (e) { }
+                try { const p = U.parseJson(resp); if (Array.isArray(p) && p.length) arr = p; } catch (e) { }
                 if (!arr) delete aiCache[cacheKey];
             }
 
             chunk.forEach((s, i) => {
                 let item = null;
                 if (arr) item = arr.find(x => x && normSent(x.sentence) === normSent(s)) || (arr.length === chunk.length ? arr[i] : null);
-                if (item) { currentStoryAnalysisData[s] = item; done++; } else { failed++; }
+                if (item) { currentStoryAnalysisData[s] = item; done++; if (showTrans) paintTranslation(s); } else { failed++; }
                 setBlock(s, true);
             });
             show();
@@ -460,11 +536,11 @@ document.addEventListener('DOMContentLoaded', () => {
         statusBadge.classList.add('success');
         statusBadge.innerHTML = failed > 0
             ? `<i class="fa-solid fa-check"></i> <span>Analiz bitti (${failed} cümle butona basınca hazırlanır)</span>`
-            : '<i class="fa-solid fa-check"></i> <span>Analiz Tamamlandı!</span>';
+            : '<i class="fa-solid fa-check"></i> <span>Analiz hazır. Kelimelere dokunabilirsin.</span>';
         setTimeout(() => statusBadge.classList.add('hidden'), 3000);
     }
     const savedLabText = sessionStorage.getItem('activeLabText');
-    if (savedLabText) prepareLabText(savedLabText, true); 
+    if (savedLabText) prepareLabText(savedLabText, true, sessionStorage.getItem('activeLabTitle') || '', sessionStorage.getItem('activeLabLang') || studyLang);
 
     // --- AI ÇEKMECESİ VE GERİ TUŞU KONTROLÜ ---
     const drawer = document.getElementById('ai-drawer');
@@ -473,36 +549,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const chatContent = document.getElementById('ai-response-content');
     const extractionList = document.getElementById('extraction-list');
     
-    window.addEventListener('popstate', (e) => {
-        if (!drawer.classList.contains('hidden')) { drawer.classList.add('hidden'); } 
-        else {
-            document.querySelectorAll('.story-content-box').forEach(el => el.classList.add('hidden'));
-            document.querySelectorAll('.note-content-box').forEach(el => el.classList.add('hidden'));
-            
-            const modals = ['word-list-modal', 'session-prep-modal', 'past-sessions-modal', 'guide-modal'];
-            modals.forEach(id => {
-                const modal = document.getElementById(id);
-                if (modal && !modal.classList.contains('hidden')) modal.classList.add('hidden');
-            });
-        }
-    });
-
     async function openDrawer(sentence, action) {
         currentDrawerContext = sentence;
         currentDrawerAction = action; 
         
         if (drawer.classList.contains('hidden')) {
-            history.pushState({ drawerOpen: true }, "");
-            drawer.classList.remove('hidden');
+            openLayer('drawer', drawer);
         }
 
         const preData = currentStoryAnalysisData[sentence];
         const hasPreData = preData !== undefined;
 
-        document.getElementById('drawer-title').innerText = action === 'extract-all' ? "Tüm Hikaye Analizi" : sentence;
+        document.getElementById('drawer-title').innerText = action === 'extract-all' ? (labTitle || "Hikayenin tamamı") : sentence;
 
         if (action === 'extract' || action === 'extract-all') {
-            document.getElementById('drawer-action-name').innerText = action === 'extract-all' ? "Tüm Hikayedeki Kelimeler" : "Kelimeler Ayıklanıyor";
+            document.getElementById('drawer-action-name').innerText = action === 'extract-all' ? "Bütün kelimeler" : "Cümledeki kelimeler";
             chatContainer.classList.add('hidden'); extractionContainer.classList.remove('hidden');
             
             document.getElementById('btn-save-extracted').classList.add('hidden'); 
@@ -525,13 +586,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 }
                 if (allWords.length > 0) { renderExtractionList(JSON.stringify(allWords), "Tüm Hikaye"); } 
-                else { extractionList.innerHTML = "<div style='padding:20px; text-align:center;'>Kelime bulunamadı veya analiz henüz tamamlanmadı. Lütfen sağ üstteki analizin bitmesini bekleyip tekrar deneyin.</div>"; }
+                else { extractionList.innerHTML = "<div style='padding:20px; text-align:center;'>Kelime bulunamadı veya analiz henüz tamamlanmadı. Analizin bitmesini bekleyip tekrar dene.</div>"; }
             }
             else if (hasPreData && preData.words) { renderExtractionList(JSON.stringify(preData.words), sentence); } 
             else {
                 extractionList.innerHTML = "<div style='padding:20px; text-align:center;'>Derin analiz yapılıyor, lütfen bekleyin...</div>";
-                const cacheKey = `extract_${studyLang}_${sentence.substring(0,30)}`;
-                const prompt = `Şu ${studyLang} cümlesindeki tüm kelimeleri yeni başlayan biri için DETAYLI analiz et: "${sentence}". SADECE JSON dizisi döndür. Format: [{"word": "İsimse ARTIKELİYLE, Fiilse mastar", "translation": "Türkçesi", "pos": "isim/fiil vs.", "details": "Açıklama", "example": "Örnek", "example_tr": "Çevirisi"}]`;
+                const cacheKey = `extract_${labLang}_${sentence.substring(0,30)}_${hashStr(sentence)}`;
+                const prompt = `Şu ${labLang} cümlesindeki tüm kelimeleri yeni başlayan biri için DETAYLI analiz et: "${sentence}". SADECE JSON dizisi döndür. Format: [{"word": "İsimse ARTIKELİYLE, Fiilse mastar", "translation": "Türkçesi", "pos": "isim/fiil vs.", "details": "Açıklama", "example": "Örnek", "example_tr": "Çevirisi"}]`;
                 const response = await callGemini(cacheKey, prompt, true);
                 renderExtractionList(response, sentence);
             }
@@ -543,41 +604,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('drawer-action-name').innerText = "Cümle Çevirisi";
                 if (hasPreData && preData.translation) { addChatMessage(preData.translation, 'ai'); mainResponseAdded = true; }
             } else {
-                document.getElementById('drawer-action-name').innerText = "Gramer Analizi";
+                document.getElementById('drawer-action-name').innerText = "Gramer analizi";
                 if (hasPreData && preData.grammar) { addChatMessage(preData.grammar, 'ai'); mainResponseAdded = true; }
             }
             
             if (!mainResponseAdded) {
                 let prompt = ""; let cacheKey = "";
                 if (action === 'translate') {
-                    cacheKey = `trans_${studyLang}_${sentence.substring(0,30)}`; prompt = `Şu ${studyLang} cümlesini ${nativeLang} diline çevir: "${sentence}"` + STRICT_PROMPT_RULE;
+                    cacheKey = `trans_${labLang}_${sentence.substring(0,30)}_${hashStr(sentence)}`; prompt = `Şu ${labLang} cümlesini ${nativeLang} diline çevir: "${sentence}"` + STRICT_PROMPT_RULE;
                 } else {
-                    cacheKey = `gram_${studyLang}_${sentence.substring(0,30)}`; prompt = `Şu cümlenin dilbilgisini yeni başlayan bir öğrenci için ÇOK DETAYLI Türkçe açıkla. Fiil varsa zamanını ve tüm zamirlere göre çekimini yaz. İsimlerin artikellerini belirt. Edat varsa durumunu açıkla: "${sentence}"` + STRICT_PROMPT_RULE;
+                    cacheKey = `gram_${labLang}_${sentence.substring(0,30)}_${hashStr(sentence)}`; prompt = `Şu cümlenin dilbilgisini yeni başlayan bir öğrenci için ÇOK DETAYLI Türkçe açıkla. Fiil varsa zamanını ve tüm zamirlere göre çekimini yaz. İsimlerin artikellerini belirt. Edat varsa durumunu açıkla: "${sentence}"` + STRICT_PROMPT_RULE;
                 }
                 addChatMessage("Öğretmen analiz ediyor...", 'ai');
                 const response = await callGemini(cacheKey, prompt, false);
                 chatContent.innerHTML = ''; addChatMessage(response || "Hata oluştu.", 'ai');
             }
 
-            if (chatHistoryVault[sentence] && chatHistoryVault[sentence][action]) {
-                chatHistoryVault[sentence][action].forEach(chat => {
-                    addChatMessage(chat.q, 'user'); addChatMessage(chat.a, 'ai');
-                });
-            }
+            const oldChats = chatHistoryVault[sentence] || {};
+            [...(oldChats.translate || []), ...(oldChats.grammar || [])].forEach(chat => { addChatMessage(chat.q, 'user'); addChatMessage(chat.a, 'ai'); });
         }
     }
 
-    document.getElementById('close-drawer').addEventListener('click', () => { 
-        if (!drawer.classList.contains('hidden')) {
-            drawer.classList.add('hidden'); 
-            if (history.state && history.state.drawerOpen) { history.back(); }
-        }
-    });
+    document.getElementById('close-drawer').addEventListener('click', () => closeLayer('drawer'));
 
     function renderExtractionList(jsonString, contextText) {
         if (!jsonString) { extractionList.innerHTML = "Veri çekilemedi."; return; }
         try {
-            const words = JSON.parse(jsonString);
+            const words = (U.parseJson(jsonString) || []).filter(w => w && w.word);
             extractionList.innerHTML = '';
             
             if (words.length > 0) {
@@ -590,16 +643,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 const safeExample = item.example || (contextText.length > 100 ? "Metinden örnek" : contextText);
 
                 const safeData = encodeURIComponent(JSON.stringify({
-                    id: Date.now() + Math.floor(Math.random()*1000), lang: studyLang, frontWord: item.word, pos: item.pos,
+                    id: Date.now() + Math.floor(Math.random()*1e6), lang: labLang, frontWord: item.word, pos: item.pos,
                     regularity: item.details, example: safeExample, backTranslation: item.translation, backExample: item.example_tr || "-"
                 }));
 
                 row.innerHTML = `
                     <input type="checkbox" class="extracted-checkbox" value="${safeData}">
                     <div class="extracted-info">
-                        <div><span class="ext-word">${item.word}</span> <span class="ext-trans">- ${item.translation}</span></div>
-                        <span class="ext-pos">${item.pos}</span>
-                        <div class="ext-details-box">${item.details}</div>
+                        <div><span class="ext-word tl">${U.wordHTML(item.word, labLang)}</span> <span class="ext-trans">${U.esc(item.translation)}</span></div>
+                        <span class="ext-pos">${U.esc(item.pos || '')}</span>
+                        <div class="ext-details-box rich">${formatTextToHTML(item.details)}</div>
                     </div>
                 `;
                 
@@ -622,12 +675,11 @@ document.addEventListener('DOMContentLoaded', () => {
         let addedCount = 0;
         checkboxes.forEach(cb => {
             const cardData = JSON.parse(decodeURIComponent(cb.value));
-            if(!vault.some(v => v.frontWord === cardData.frontWord)) { vault.unshift(cardData); addedCount++; }
+            addedCount += window.__app.addCards([cardData]);
         });
 
         if(addedCount > 0) {
-            localStorage.setItem('myVault', JSON.stringify(vault)); 
-            checkFlashcardState(); alert(`${addedCount} kelime eklendi!`);
+            alert(`${addedCount} kelime havuza eklendi.`);
             document.getElementById('close-drawer').click(); 
         } else { alert("Seçtiğin kelimeler havuzda mevcut."); }
     });
@@ -642,7 +694,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chatContent.appendChild(loadingDiv); chatContent.scrollTop = chatContent.scrollHeight;
 
         const answer = await callGemini(null, prompt, false); 
-        loadingDiv.remove(); addChatMessage(answer || "Yanıt alınamadı.", 'ai');
+        loadingDiv.remove(); if (!drawer.classList.contains('hidden')) addChatMessage(answer || "Yanıt alınamadı.", 'ai');
 
         if (answer) {
             if (!chatHistoryVault[currentDrawerContext]) chatHistoryVault[currentDrawerContext] = {};
@@ -665,10 +717,10 @@ document.addEventListener('DOMContentLoaded', () => {
         msgDiv.innerHTML = formatTextToHTML(text); 
         msgContainer.appendChild(msgDiv);
 
-        if (sender === 'ai' && !text.includes("Analiz ediliyor") && !text.includes("Öğretmen analiz ediyor") && text !== "...") {
+        if (sender === 'ai' && text !== "Hata oluştu." && !text.includes("Analiz ediliyor") && !text.includes("Öğretmen analiz ediyor") && text !== "...") {
             const btnSaveNote = document.createElement('button');
             btnSaveNote.className = "btn-action-sm"; btnSaveNote.style.alignSelf = "flex-start"; btnSaveNote.style.marginLeft = "10px"; btnSaveNote.style.color = "var(--secondary-color)";
-            btnSaveNote.innerHTML = '<i class="fa-regular fa-bookmark"></i> Notlara Ekle';
+            btnSaveNote.innerHTML = '<i class="fa-regular fa-bookmark"></i> Notlara ekle';
             btnSaveNote.onclick = () => window.openNoteModal(text); // Tıklandığında raw text modal'a yollanır
             msgContainer.appendChild(btnSaveNote);
         }
@@ -695,11 +747,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // --- OTOMATİK NOT KAYIT MODÜLÜ ---
-    window.openNoteModal = (content) => {
-        pendingNoteContent = content; document.getElementById('note-title-input').value = ""; document.getElementById('note-title-modal').classList.remove('hidden');
+    window.openNoteModal = (content, title) => {
+        pendingNoteContent = content; document.getElementById('note-title-input').value = title || ""; openLayer('note-title-modal', document.getElementById('note-title-modal'));
     };
 
-    document.getElementById('btn-cancel-note').addEventListener('click', () => { document.getElementById('note-title-modal').classList.add('hidden'); });
+    document.getElementById('btn-cancel-note').addEventListener('click', () => { closeLayer('note-title-modal'); });
 
     document.getElementById('btn-save-note-confirm').addEventListener('click', () => {
         const title = document.getElementById('note-title-input').value.trim();
@@ -708,54 +760,45 @@ document.addEventListener('DOMContentLoaded', () => {
         // DEĞİŞEN KISIM: Kaydedilirken parser'dan geçirilerek havuza atılır
         notesVault.unshift({ id: Date.now(), title: title, content: formatTextToHTML(pendingNoteContent), lang: studyLang });
         localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList();
-        document.getElementById('note-title-modal').classList.add('hidden'); alert("Not başarıyla havuza kaydedildi!");
+        closeLayer('note-title-modal'); alert("Not başarıyla havuza kaydedildi!");
     });
 
     function renderNotesList() {
         const container = document.getElementById('notes-list-container');
-        if (notesVault.length === 0) { container.innerHTML = '<div class="empty-vault-msg">Henüz kaydedilmiş not yok. AI analizlerini "Notlara Ekle" butonuyla buraya alabilirsin.</div>'; return; }
-        
-        container.innerHTML = '';
-        notesVault.forEach(note => {
-            const div = document.createElement('div'); div.className = 'story-item'; 
-            div.innerHTML = `
+        if (notesVault.length === 0) { container.innerHTML = '<div class="empty">' + U.icon('bookmark') + '<b>Henüz notun yok</b><span>Gramer açıklamalarında “Notlara ekle”ye dokunarak burada biriktirebilirsin.</span></div>'; return; }
+        container.innerHTML = notesVault.map(note => `<article class="story-item">
                 <div class="story-header" onclick="toggleNote(${note.id})">
-                    <div class="story-item-title" style="color: var(--secondary-color);"><i class="fa-solid fa-bookmark"></i> ${note.title} <small style="color:#888; margin-left:5px;">(${note.lang})</small></div>
-                    <div><button class="mini-btn" style="background:transparent; color:#cf6679;" onclick="event.stopPropagation(); deleteNote(${note.id})"><i class="fa-solid fa-trash"></i></button></div>
+                    <div class="story-item-title"><span>${U.esc(note.title)}</span><small>${U.esc(note.lang || '')}</small></div>${U.icon('chevron-down')}
                 </div>
-                <div class="story-content-box note-content-box hidden" id="note-content-${note.id}">${note.content}</div>
-            `;
-            container.appendChild(div);
-        });
+                <div class="story-content-box note-content-box hidden" id="note-content-${note.id}"><div class="rich">${U.clean(note.content)}</div><button class="linkbtn danger" onclick="deleteNote(${note.id})">Notu sil</button></div>
+            </article>`).join('');
     }
 
     window.toggleNote = (id) => {
         const contentBox = document.getElementById(`note-content-${id}`);
         if (contentBox.classList.contains('hidden')) {
             document.querySelectorAll('.note-content-box').forEach(el => el.classList.add('hidden')); 
-            contentBox.classList.remove('hidden'); history.pushState({ noteOpen: id }, ""); 
+            contentBox.classList.remove('hidden'); 
         } else { contentBox.classList.add('hidden'); }
     };
 
-    window.deleteNote = (id) => {
-        if(confirm("Bu notu silmek istediğine emin misin?")) { notesVault = notesVault.filter(n => n.id !== id); localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList(); }
+    window.deleteNote = async (id) => {
+        if (await U.ask("Bu not kalıcı olarak silinecek.", { title: "Notu sil?", yes: "Sil", danger: true })) { notesVault = notesVault.filter(n => n.id !== id); localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList(); }
     };
 
-    document.getElementById('btn-clear-all-notes').addEventListener('click', () => {
-        if(confirm("Tüm notları silmek istediğine emin misin?")) { notesVault = []; localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList(); }
+    document.getElementById('btn-clear-all-notes').addEventListener('click', async () => {
+        if (await U.ask("Bütün notların kalıcı olarak silinecek.", { title: "Tüm notları sil?", yes: "Sil", danger: true })) { notesVault = []; localStorage.setItem('dil_notes', JSON.stringify(notesVault)); renderNotesList(); }
     });
 
 
     // --- KELİME LİSTESİ MODALI (HAMBURGER) ---
     document.getElementById('btn-open-word-list').addEventListener('click', () => {
         renderModalVaultList();
-        document.getElementById('word-list-modal').classList.remove('hidden');
-        history.pushState({ wordListOpen: true }, "");
+        openLayer('wordList', document.getElementById('word-list-modal'));
     });
 
     document.getElementById('btn-close-word-list').addEventListener('click', () => {
-        document.getElementById('word-list-modal').classList.add('hidden');
-        if (history.state && history.state.wordListOpen) history.back();
+        closeLayer('wordList');
     });
 
     document.getElementById('chk-select-all-words').addEventListener('change', (e) => {
@@ -775,7 +818,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const list = document.getElementById('modal-vault-list');
         document.getElementById('chk-select-all-words').checked = false;
 
-        if(vault.length === 0) { list.innerHTML = '<p style="text-align:center; margin-top:20px; opacity:0.6;">Havuz boş.</p>'; return; }
+        if (vault.length === 0) { list.innerHTML = '<p class="muted center">Havuz boş.</p>'; return; }
         
         list.innerHTML = '';
         vault.forEach(item => {
@@ -783,8 +826,8 @@ document.addEventListener('DOMContentLoaded', () => {
             row.innerHTML = `
                 <input type="checkbox" class="modal-vault-checkbox" value="${item.id}">
                 <div class="extracted-info">
-                    <div><span class="ext-word">${item.frontWord}</span> <span class="ext-trans">- ${item.backTranslation}</span></div>
-                    <span class="ext-pos">${item.pos || ''}</span>
+                    <div><span class="ext-word tl">${U.wordHTML(item.frontWord, item.lang)}</span> <span class="ext-trans">${U.esc(item.backTranslation)}</span></div>
+                    <span class="ext-pos">${U.esc(item.pos || '')}${item.lang && item.lang !== studyLang ? ' (' + U.esc(item.lang) + ')' : ''}</span>
                 </div>
             `;
             row.addEventListener('click', (e) => {
@@ -796,69 +839,28 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.getElementById('btn-delete-selected-words').addEventListener('click', () => {
+    document.getElementById('btn-delete-selected-words').addEventListener('click', async () => {
         const checked = document.querySelectorAll('.modal-vault-checkbox:checked');
         if(checked.length === 0) { alert("Silmek için kelime seçin."); return; }
         
-        if(confirm(`${checked.length} adet kelimeyi tamamen silmek istediğine emin misin?`)) {
+        if (await U.ask(`${checked.length} kelime havuzundan silinecek.`, { title: "Kelimeleri sil?", yes: "Sil", danger: true })) {
             const idsToDelete = Array.from(checked).map(cb => parseInt(cb.value));
             vault = vault.filter(v => !idsToDelete.includes(v.id));
             localStorage.setItem('myVault', JSON.stringify(vault));
             renderModalVaultList();
-            checkFlashcardState();
+            if (window.renderPool) window.renderPool();
         }
     });
 
-    // --- 🎯 EFSANE OYUNLAŞTIRILMIŞ EĞİTİM MODÜLÜ ---
-    
-    function checkFlashcardState() {
-        const container = document.getElementById('flashcard-container');
-        const chatBox = document.getElementById('fc-chat-box');
-
-        if (studyPhase === 'none') {
-            document.getElementById('flashcard-controls').classList.add('hidden');
-            document.getElementById('quiz-controls').classList.add('hidden');
-            if(chatBox) chatBox.classList.add('hidden');
-
-            if (vault.length === 0) {
-                container.innerHTML = '<div class="empty-vault-msg">Havuz boş. Öğrenmek için önce kelime kaydedin.</div>';
-            } else {
-                container.innerHTML = '<div class="empty-vault-msg" style="color:var(--secondary-color); font-size:16px;"><i class="fa-solid fa-arrow-up"></i><br>Çalışmaya başlamak için yukarıdaki butonları kullanın!</div>';
-            }
-        } else {
-            if(chatBox) chatBox.classList.remove('hidden');
-        }
-    }
-
-    // Seçim ve Rastgele Modları (Yeni Butonlarla Uyumlu)
-    if(document.getElementById('btn-random-session')) {
-        document.getElementById('btn-random-session').addEventListener('click', () => { openPrepModal(true); });
-    }
-    if(document.getElementById('btn-custom-session')) {
-        document.getElementById('btn-custom-session').addEventListener('click', () => { openPrepModal(false); });
-    }
-
+    // --- ÇALIŞMA: kelime seçimi (oynatıcı study.js içinde) ---
     function openPrepModal(isRandom) {
-        if (vault.length === 0) { alert("Havuz boş! Önce kelime kaydetmelisin."); return; }
-        if (studyPhase !== 'none') {
-            if (!confirm("Henüz mevcut oturumu bitirmediniz. Yine de iptal edip yeni kelimeler seçmek istiyor musunuz?")) return;
-        }
-
-        if (isRandom) {
-            let shuffled = [...vault].sort(() => 0.5 - Math.random());
-            draftSessionCards = shuffled.slice(0, 20);
-            if(document.getElementById('prep-modal-desc')) document.getElementById('prep-modal-desc').innerText = "Rastgele seçilen 20 kelime aşağıdadır. İstemediğini çıkarabilirsin.";
-            if(document.getElementById('btn-prep-replace')) document.getElementById('btn-prep-replace').classList.remove('hidden');
-            renderPrepList(true); 
-        } else {
-            draftSessionCards = [...vault];
-            if(document.getElementById('prep-modal-desc')) document.getElementById('prep-modal-desc').innerText = "Havuza eklediğin tüm kelimeler aşağıdadır. Çalışmak istediklerini seç.";
-            if(document.getElementById('btn-prep-replace')) document.getElementById('btn-prep-replace').classList.add('hidden'); 
-            renderPrepList(false); 
-        }
-
-        document.getElementById('session-prep-modal').classList.remove('hidden');
-        history.pushState({ prepOpen: true }, "");
+        const own = window.__app.getLangVault();
+        if (own.length === 0) { alert("Havuz boş. Önce kelime ekle ya da hazır paket yükle."); return; }
+        draftSessionCards = isRandom ? U.shuffle(own).slice(0, 20) : own;
+        document.getElementById('prep-modal-desc').innerText = isRandom ? "Rastgele seçilen kelimeler. İstemediklerinin işaretini kaldır." : "Çalışmak istediğin kelimeleri seç.";
+        document.getElementById('btn-prep-replace').classList.toggle('hidden', !isRandom);
+        renderPrepList(isRandom);
+        openLayer('prep', document.getElementById('session-prep-modal'));
     }
 
     function renderPrepList(selectAll = true) {
@@ -869,7 +871,7 @@ document.addEventListener('DOMContentLoaded', () => {
             row.innerHTML = `
                 <input type="checkbox" class="prep-checkbox" value="${item.id}" ${selectAll ? 'checked' : ''}>
                 <div class="extracted-info">
-                    <div><span class="ext-word">${item.frontWord}</span> <span class="ext-trans">- ${item.backTranslation}</span></div>
+                    <div><span class="ext-word tl">${U.wordHTML(item.frontWord, item.lang)}</span> <span class="ext-trans">${U.esc(item.backTranslation)}</span></div>
                 </div>
             `;
             row.addEventListener('click', (e) => {
@@ -904,7 +906,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (unselectedIndexes.length === 0) { alert("Değiştirmek için bazı kelimelerin seçimini kaldırmalısınız."); return; }
 
             const currentIds = draftSessionCards.map(c => c.id);
-            let availableWords = vault.filter(v => !currentIds.includes(v.id));
+            let availableWords = window.__app.getLangVault().filter(v => !currentIds.includes(v.id));
 
             if (availableWords.length === 0) { alert("Havuzda değiştirecek başka yeni kelime kalmadı!"); return; }
 
@@ -918,8 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.getElementById('btn-prep-close').addEventListener('click', () => {
-        document.getElementById('session-prep-modal').classList.add('hidden');
-        if (history.state && history.state.prepOpen) history.back();
+        closeLayer('prep');
     });
 
     document.getElementById('btn-prep-start').addEventListener('click', () => {
@@ -929,131 +930,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const selectedIds = Array.from(checkedBoxes).map(cb => parseInt(cb.value));
         const finalSelection = draftSessionCards.filter(c => selectedIds.includes(c.id));
 
-        document.getElementById('session-prep-modal').classList.add('hidden');
-        if (history.state && history.state.prepOpen) history.back();
+        closeLayer('prep');
         
-        initStudySession(finalSelection, true, 'flashcards');
+        Study.open(finalSelection, { mode: prepMode });
     });
-
-    if(document.getElementById('btn-sentence-quiz-start')) {
-        document.getElementById('btn-sentence-quiz-start').addEventListener('click', () => {
-            if (vault.length === 0) { alert("Havuz boş!"); return; }
-            if (studyPhase !== 'none' && !confirm("Mevcut oturumu iptal edip yeni başlamak istiyor musun?")) return;
-
-            let validItems = vault.filter(v => v.example && v.example.length > 5 && v.example.toLowerCase().includes((v.blank || v.frontWord).toLowerCase()));
-
-            if(validItems.length < 5) {
-                alert("Havuzda içinde kelimenin tam geçtiği yeterli örnek cümle bulunamadı. Lütfen analizlerden bol bol kelime ayıklayıp havuza atın.");
-                return;
-            }
-
-            let shuffled = validItems.sort(() => 0.5 - Math.random());
-            let selected = shuffled.slice(0, 20);
-
-            initStudySession(selected, true, 'sentence-quiz');
-        });
-    }
-
-    // Oturum Başlatıcı
-    function initStudySession(cardsArray, isNewSession = false, type = 'flashcards') {
-        if (cardsArray.length === 0) return;
-        
-        sessionVault = cardsArray.map(card => ({...card, answered: false, isCorrect: false, userAnswer: ""}));
-        currentCardIndex = 0;
-        studyPhase = type; 
-        
-        if(document.getElementById('fc-chat-content')) document.getElementById('fc-chat-content').innerHTML = ''; 
-
-        if (type === 'flashcards') {
-            document.getElementById('quiz-controls').classList.add('hidden');
-            document.getElementById('flashcard-controls').classList.remove('hidden');
-            if (!isNewSession) { alert("Geçmiş çalışma oturumu başlatıldı. Bol şans!"); }
-            renderFlashcard();
-            checkFlashcardState();
-        } else if (type === 'sentence-quiz') {
-            startSentenceQuizPhase();
-        }
-    }
-
-    if(document.getElementById('btn-fc-chat-send')) {
-        document.getElementById('btn-fc-chat-send').addEventListener('click', async () => {
-            const inputEl = document.getElementById('fc-chat-input'); 
-            const question = inputEl.value.trim();
-            if (!question || studyPhase === 'none') return;
-            
-            const chatContentBox = document.getElementById('fc-chat-content');
-            
-            const userDiv = document.createElement('div'); 
-            userDiv.className = 'chat-msg chat-user'; 
-            userDiv.style.alignSelf = "flex-end"; 
-            userDiv.style.marginBottom = "10px";
-            userDiv.innerText = question;
-            chatContentBox.appendChild(userDiv); 
-            inputEl.value = '';
-            chatContentBox.scrollTop = chatContentBox.scrollHeight;
-
-            let contextWord = "";
-            let contextExample = "";
-            if (studyPhase === 'flashcards') { 
-                contextWord = sessionVault[currentCardIndex].frontWord; 
-                contextExample = sessionVault[currentCardIndex].example || "";
-            }
-            else if (studyPhase === 'quiz' || studyPhase === 'sentence-quiz') { 
-                contextWord = quizQueue[currentQuizIndex].frontWord; 
-                contextExample = quizQueue[currentQuizIndex].example || "";
-            }
-
-            const prompt = `Şu an çalıştığım kelime: "${contextWord}". İlgili cümle: "${contextExample}". Sorum şu: "${question}". Yeni başlayan bir öğrenciye açıklar gibi yanıtla.` + STRICT_PROMPT_RULE;
-            
-            const loadingDiv = document.createElement('div'); loadingDiv.className = 'chat-msg chat-ai'; loadingDiv.innerText = "...";
-            chatContentBox.appendChild(loadingDiv); chatContentBox.scrollTop = chatContentBox.scrollHeight;
-
-            const answer = await callGemini(null, prompt, false);
-            loadingDiv.remove();
-
-            const aiDiv = document.createElement('div'); 
-            aiDiv.className = 'chat-msg chat-ai'; 
-            aiDiv.style.alignSelf = "flex-start"; 
-            aiDiv.style.marginBottom = "5px";
-            // DEĞİŞEN KISIM: Chat asistanında da markdown kontrolü
-            aiDiv.innerHTML = formatTextToHTML(answer) || "Yanıt alınamadı."; 
-            
-            const btnSaveNote = document.createElement('button');
-            btnSaveNote.className = "btn-action-sm"; 
-            btnSaveNote.style.alignSelf = "flex-start"; 
-            btnSaveNote.style.color = "var(--secondary-color)";
-            btnSaveNote.style.marginBottom = "15px";
-            btnSaveNote.innerHTML = '<i class="fa-regular fa-bookmark"></i> Notlara Ekle';
-            btnSaveNote.onclick = () => window.openNoteModal(answer);
-            
-            const wrapDiv = document.createElement('div'); 
-            wrapDiv.style.display="flex"; 
-            wrapDiv.style.flexDirection="column"; 
-            wrapDiv.appendChild(aiDiv); 
-            wrapDiv.appendChild(btnSaveNote);
-            
-            chatContentBox.appendChild(wrapDiv);
-            chatContentBox.scrollTop = chatContentBox.scrollHeight;
-        });
-
-        document.getElementById('btn-clear-fc-chat').addEventListener('click', () => { document.getElementById('fc-chat-content').innerHTML = ''; });
-    }
 
     // GEÇMİŞ OTURUMLAR MODALI
     document.getElementById('btn-open-past-sessions').addEventListener('click', () => {
         renderPastSessions(); 
-        document.getElementById('past-sessions-modal').classList.remove('hidden');
-        history.pushState({ pastSessionsOpen: true }, "");
+        openLayer('pastSessions', document.getElementById('past-sessions-modal'));
     });
     document.getElementById('btn-close-past-sessions').addEventListener('click', () => { 
-        document.getElementById('past-sessions-modal').classList.add('hidden'); 
-        if (history.state && history.state.pastSessionsOpen) history.back();
+        closeLayer('pastSessions');
     });
 
     function renderPastSessions() {
         const container = document.getElementById('past-sessions-list');
         if (studySessionsVault.length === 0) {
-            container.innerHTML = '<div class="empty-vault-msg" style="padding:10px;">Henüz geçmiş oturum yok. Çalışmaya başlayın.</div>'; return;
+            container.innerHTML = '<p class="muted center">Henüz tamamlanan çalışman yok.</p>'; return;
         }
         container.innerHTML = '';
         studySessionsVault.forEach(session => {
@@ -1064,8 +958,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     <span class="session-count">${session.cards.length} Kelime</span>
                 </div>
                 <div style="display:flex; gap:5px;">
-                    <button class="action-btn mini" style="background:var(--secondary-color); color:#000;" onclick="startPastSession(${session.id})">Çalış</button>
-                    <button class="action-btn mini" style="background:transparent; border:1px solid #cf6679; color:#cf6679;" onclick="deletePastSession(${session.id})"><i class="fa-solid fa-trash"></i></button>
+                    <button class="btn primary sm" onclick="startPastSession(${session.id})">Çalış</button>
+                    <button class="icon-btn" aria-label="Sil" onclick="deletePastSession(${session.id})">${U.icon('trash-can')}</button>
                 </div>
             `;
             container.appendChild(div);
@@ -1075,261 +969,18 @@ document.addEventListener('DOMContentLoaded', () => {
     window.startPastSession = (id) => {
         const session = studySessionsVault.find(s => s.id === id);
         if (session) { 
-            document.getElementById('past-sessions-modal').classList.add('hidden'); 
-            if (history.state && history.state.pastSessionsOpen) history.back();
-            initStudySession(session.cards, false, 'flashcards'); 
+            closeLayer('pastSessions');
+            Study.open(session.cards, { mode: 'flashcards' });
         }
     };
-    window.deletePastSession = (id) => {
-        if(confirm("Silmek istediğine emin misin?")) {
+    window.deletePastSession = async (id) => {
+        if (await U.ask("Bu oturum geçmişinden kaldırılacak. Kelimelerin silinmez.", { title: "Oturumu sil?", yes: "Sil", danger: true })) {
             studySessionsVault = studySessionsVault.filter(s => s.id !== id);
             localStorage.setItem('dil_study_sessions', JSON.stringify(studySessionsVault)); renderPastSessions();
         }
     };
 
-    // --- AŞAMA 1: EĞİTİM KARTLARI ---
-    function renderFlashcard() {
-        const container = document.getElementById('flashcard-container');
-        if (sessionVault.length === 0) return;
-
-        document.getElementById('card-counter').innerText = `${currentCardIndex + 1} / ${sessionVault.length}`;
-        const cardData = sessionVault[currentCardIndex];
-        
-        const btnNext = document.getElementById('btn-next-card');
-        if (currentCardIndex === sessionVault.length - 1) {
-            btnNext.innerHTML = 'Sınava Geç <i class="fa-solid fa-arrow-right"></i>';
-            btnNext.style.background = "var(--primary-color)";
-            btnNext.style.color = "#fff";
-            btnNext.style.width = "auto";
-        } else {
-            btnNext.innerHTML = '<i class="fa-solid fa-arrow-right"></i>';
-            btnNext.style.background = ""; 
-            btnNext.style.color = "";
-            btnNext.style.width = "";
-        }
-
-        container.innerHTML = `
-            <div class="flashcard" onclick="this.classList.toggle('flipped')">
-                <div class="card-face card-front">
-                    <button class="tts-icon" onclick="event.stopPropagation(); playAudio('${cardData.frontWord}', '${cardData.lang}')"><i class="fa-solid fa-volume-high"></i></button>
-                    <div class="fc-word">${cardData.frontWord || "Hata"}</div>
-                    <div class="fc-type">${cardData.pos || "Kelime Türü Belirsiz"}</div>
-                    <div class="fc-example">"${cardData.example || ""}"</div>
-                    <div class="fc-hint">Çeviri İçin Dokun <i class="fa-solid fa-rotate"></i> <span>(Sağa/Sola Kaydır)</span></div>
-                </div>
-                <div class="card-face card-back">
-                    <div class="fc-word">${cardData.backTranslation || ""}</div>
-                    <div class="fc-details" onclick="event.stopPropagation();">${cardData.regularity || "Ekstra detay bulunmuyor."}</div>
-                    <div class="fc-example">"${cardData.backExample || "-"}"</div>
-                </div>
-            </div>
-        `;
-    }
-
-    document.getElementById('btn-prev-card').addEventListener('click', () => {
-        if (studyPhase === 'flashcards' && currentCardIndex > 0) { currentCardIndex--; renderFlashcard(); }
-    });
-
-    document.getElementById('btn-next-card').addEventListener('click', () => {
-        if (studyPhase === 'flashcards') {
-            if (currentCardIndex < sessionVault.length - 1) {
-                currentCardIndex++; renderFlashcard();
-            } else {
-                startQuizPhase(); // Son karttaysa sınava geç
-            }
-        }
-    });
-
-    // --- AŞAMA 2: YAZILI SINAV (MANUEL İLERLEME) ---
-    function startQuizPhase() {
-        studyPhase = 'quiz';
-        document.getElementById('flashcard-controls').classList.add('hidden');
-        document.getElementById('quiz-controls').classList.remove('hidden');
-        
-        quizQueue = [...sessionVault].sort(() => 0.5 - Math.random());
-        currentQuizIndex = 0; quizScore = 0;
-        renderQuizCard();
-    }
-
-    function startSentenceQuizPhase() {
-        studyPhase = 'sentence-quiz';
-        document.getElementById('flashcard-controls').classList.add('hidden');
-        document.getElementById('quiz-controls').classList.remove('hidden');
-        checkFlashcardState(); 
-        
-        quizQueue = [...sessionVault]; 
-        currentQuizIndex = 0; quizScore = 0;
-        renderQuizCard();
-    }
-
-    function renderQuizCard() {
-        const container = document.getElementById('flashcard-container');
-        if (currentQuizIndex >= quizQueue.length) { showQuizResult(); return; }
-
-        const cardData = quizQueue[currentQuizIndex];
-        const flippedClass = (cardData.answered && !cardData.isCorrect) ? 'flipped' : '';
-
-        const btnNext = document.getElementById('btn-quiz-next');
-        if (currentQuizIndex === quizQueue.length - 1) {
-            btnNext.innerHTML = 'Testi Bitir <i class="fa-solid fa-flag-checkered"></i>';
-            btnNext.style.background = "var(--primary-color)";
-            btnNext.style.color = "#fff";
-        } else {
-            btnNext.innerHTML = 'Sonraki <i class="fa-solid fa-arrow-right"></i>';
-            btnNext.style.background = "rgba(128,128,128,0.2)";
-            btnNext.style.color = "var(--text-color)";
-        }
-
-        let questionDisplay = "";
-        if (studyPhase === 'sentence-quiz') {
-            const regex = new RegExp((cardData.blank || cardData.frontWord).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), "gi");
-            questionDisplay = cardData.example.replace(regex, "<b>_____</b>");
-            document.getElementById('quiz-question-text').innerHTML = `Cümleyi Tamamla:<br><br><span style="font-size:16px; font-weight:normal;">${questionDisplay}</span>`;
-            document.getElementById('quiz-hint-text').innerText = `İpucu (TR): ${cardData.backTranslation}`;
-        } else {
-            document.getElementById('quiz-question-text').innerText = `Türkçesi: ${cardData.backTranslation}`;
-            document.getElementById('quiz-hint-text').innerText = cardData.backExample && cardData.backExample !== "-" ? `Örnek: "${cardData.backExample}"` : "";
-        }
-
-        container.innerHTML = `
-            <div class="flashcard ${flippedClass}" style="cursor:default;" id="active-quiz-card">
-                <div class="card-face card-front" style="justify-content: flex-start; padding-top:40px;">
-                    <div style="font-size:12px; color:var(--secondary-color); font-weight:bold; letter-spacing:1px; text-transform:uppercase; margin-bottom: 20px;">Soru ${currentQuizIndex + 1} / ${quizQueue.length}</div>
-                    <div style="font-size:50px; margin-bottom:10px; opacity:0.2;"><i class="fa-solid fa-pen-to-square"></i></div>
-                    <div style="font-size:16px; color:var(--text-color); margin-bottom: 10px;">Aşağıdaki alanları kullanarak hedef kelimeyi yazın.</div>
-                </div>
-                <div class="card-face card-back" style="transform: rotateY(180deg); justify-content:center;">
-                    <div style="color:#cf6679; font-size:14px; font-weight:bold; margin-bottom:10px; text-transform:uppercase;">Yanlış Cevap! Doğrusu:</div>
-                    <div class="fc-word" style="color:#cf6679;">${cardData.frontWord}</div>
-                    <div class="fc-details" style="margin-top:15px;">${cardData.example || ""}</div>
-                </div>
-            </div>
-        `;
-        
-        const inputEl = document.getElementById('quiz-input');
-        const feedbackEl = document.getElementById('quiz-feedback');
-        const btnCheck = document.getElementById('btn-quiz-check');
-
-        if (cardData.answered) {
-            inputEl.value = cardData.userAnswer;
-            inputEl.disabled = true;
-            btnCheck.disabled = true;
-            inputEl.className = ""; 
-            
-            if (cardData.isCorrect) {
-                inputEl.classList.add('quiz-input-correct');
-                feedbackEl.style.color = "var(--secondary-color)";
-                feedbackEl.innerText = "Doğru! ✅";
-            } else {
-                inputEl.classList.add('quiz-input-wrong');
-                feedbackEl.style.color = "#cf6679";
-                feedbackEl.innerText = "Hatalı! ❌";
-            }
-        } else {
-            inputEl.value = ""; 
-            inputEl.disabled = false;
-            btnCheck.disabled = false;
-            inputEl.className = ""; 
-            inputEl.style.flex = "1"; inputEl.style.padding = "12px"; inputEl.style.borderRadius = "10px"; inputEl.style.border = "1px solid rgba(128,128,128,0.4)"; inputEl.style.background = "rgba(0,0,0,0.2)"; inputEl.style.color = "var(--text-color)"; inputEl.style.outline = "none"; inputEl.style.textAlign = "center"; inputEl.style.fontSize = "16px";
-            feedbackEl.innerText = ""; 
-            setTimeout(() => inputEl.focus(), 100);
-        }
-
-        document.getElementById('btn-quiz-prev').disabled = (currentQuizIndex === 0);
-    }
-
-    document.getElementById('btn-quiz-check').addEventListener('click', checkQuizAnswer);
-    document.getElementById('quiz-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') checkQuizAnswer(); });
-
-    document.getElementById('btn-quiz-prev').addEventListener('click', () => {
-        if(currentQuizIndex > 0) { currentQuizIndex--; renderQuizCard(); }
-    });
-    
-    document.getElementById('btn-quiz-next').addEventListener('click', () => {
-        if(currentQuizIndex < quizQueue.length - 1) { 
-            currentQuizIndex++; 
-            renderQuizCard(); 
-        } else {
-            const allAnswered = quizQueue.every(q => q.answered);
-            if (!allAnswered) {
-                if(!confirm("Cevaplamadığın sorular var. Testi bu şekilde bitirmek istiyor musun?")) return;
-            }
-            showQuizResult();
-        }
-    });
-
-    function checkQuizAnswer() {
-        if (studyPhase !== 'quiz' && studyPhase !== 'sentence-quiz') return;
-        const cardData = quizQueue[currentQuizIndex];
-        if (cardData.answered) return; 
-
-        const inputEl = document.getElementById('quiz-input');
-        const feedbackEl = document.getElementById('quiz-feedback');
-        const btnCheck = document.getElementById('btn-quiz-check');
-        const activeCard = document.getElementById('active-quiz-card');
-        
-        let userAnswer = inputEl.value.trim().toLowerCase();
-        let correctAnswer = ((studyPhase === 'sentence-quiz' && cardData.blank) ? cardData.blank : cardData.frontWord).trim().toLowerCase();
-
-        userAnswer = userAnswer.replace(/\s+/g, ' '); correctAnswer = correctAnswer.replace(/\s+/g, ' ');
-        if (!userAnswer) return;
-
-        btnCheck.disabled = true; 
-        inputEl.disabled = true;
-        cardData.answered = true;
-        cardData.userAnswer = userAnswer;
-
-        if (userAnswer === correctAnswer) {
-            quizScore++; 
-            cardData.isCorrect = true; if(window.__srs) window.__srs(cardData.frontWord,true);
-            inputEl.classList.add('quiz-input-correct'); 
-            feedbackEl.style.color = "var(--secondary-color)"; 
-            feedbackEl.innerText = "Doğru! ✅";
-            playAudio(cardData.frontWord, studyLang); 
-        } else {
-            cardData.isCorrect = false; if(window.__srs) window.__srs(cardData.frontWord,false);
-            inputEl.classList.add('quiz-input-wrong'); 
-            feedbackEl.style.color = "#cf6679"; 
-            feedbackEl.innerText = "Hatalı! ❌";
-            playAudio(cardData.frontWord, studyLang); 
-            if (activeCard) activeCard.classList.add('flipped');
-        }
-    }
-
-    function showQuizResult() {
-        studyPhase = 'none';
-        document.getElementById('quiz-controls').classList.add('hidden');
-        if(document.getElementById('fc-chat-box')) document.getElementById('fc-chat-box').classList.add('hidden');
-        
-        const container = document.getElementById('flashcard-container');
-        let successRate = Math.round((quizScore / quizQueue.length) * 100);
-        let message = ""; let color = "";
-
-        if (successRate >= 90) { message = "Muhteşem!"; color = "var(--secondary-color)"; }
-        else if (successRate >= 60) { message = "İyi iş çıkardın, biraz daha tekrar!"; color = "var(--primary-color)"; }
-        else { message = "Pes etmek yok, tekrar dene!"; color = "#cf6679"; }
-
-        const now = new Date();
-        const dateStr = now.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const newSessionRecord = { id: Date.now(), dateStr: dateStr, cards: [...sessionVault] };
-        studySessionsVault.unshift(newSessionRecord);
-        if (studySessionsVault.length > 50) studySessionsVault.pop();
-        localStorage.setItem('dil_study_sessions', JSON.stringify(studySessionsVault));
-
-        container.innerHTML = `
-            <div class="flashcard" style="cursor:default;">
-                <div class="card-face card-front" style="justify-content: center;">
-                    <div style="font-size:60px; color:${color}; margin-bottom:20px;"><i class="fa-solid fa-trophy"></i></div>
-                    <div style="font-size:24px; font-weight:bold; color:${color}; margin-bottom:10px;">${message}</div>
-                    <div style="font-size:16px; color:var(--text-color); margin-bottom:30px;">${quizQueue.length} kelimenin <b>${quizScore}</b> tanesini doğru yazdın.</div>
-                    <div style="font-size:30px; font-weight:bold; border:2px solid ${color}; color:${color}; padding:10px 30px; border-radius:20px; background:rgba(0,0,0,0.2);">%${successRate}</div>
-                    <button class="action-btn mini" style="margin-top:20px;" onclick="document.querySelector('[data-sub=\\'sub-kelimeler\\']').click(); checkFlashcardState();">Bitir</button>
-                </div>
-            </div>
-        `;
-    }
-
-   // HAVUZ GENEL SWIPE (Kaydırma) KONTROLLERİ
+    // HAVUZ: kaydırarak Kelimeler / Notlar geçişi
     let touchstartX = 0; let touchendX = 0;
     const vocabTab = document.getElementById('tab-vocab');
     
@@ -1337,25 +988,12 @@ document.addEventListener('DOMContentLoaded', () => {
     vocabTab.addEventListener('touchend', e => {
         
         // YENİ EKLENEN KOD: Eğer parmak bir not kutusunun veya tablonun içindeyse bizim sekme değiştirme kodumuzu çalıştırma.
-        if (e.target.closest('.note-content-box') || e.target.closest('.table-responsive')) return;
+        if (e.target.closest('.note-content-box') || e.target.closest('.table-responsive, .hscroll')) return;
 
         touchendX = e.changedTouches[0].screenX;
-        let isInsideCard = e.target.closest('.flashcard-container'); 
         const currentSubTab = document.querySelector('.sub-nav-btn.active').getAttribute('data-sub');
                
-        if (studyPhase === 'flashcards' && isInsideCard) {
-            if (touchendX < touchstartX - 50) document.getElementById('btn-next-card').click(); 
-            if (touchendX > touchstartX + 50) document.getElementById('btn-prev-card').click();  
-            return;
-        }
-
-        if ((studyPhase === 'quiz' || studyPhase === 'sentence-quiz') && isInsideCard) {
-            if (touchendX < touchstartX - 60) document.getElementById('btn-quiz-next').click(); 
-            if (touchendX > touchstartX + 60) document.getElementById('btn-quiz-prev').click(); 
-            return;
-        }
-
-        if (studyPhase === 'none') {
+        {
             if (touchendX < touchstartX - 60) {
                 if (currentSubTab === 'sub-kelimeler') document.querySelector('[data-sub="sub-notlar"]').click(); 
             }
@@ -1365,13 +1003,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }, {passive: true});
 
+    // Öğrenme ilerlemesi de yedeğe girer
+    const PROGRESS_KEYS = ['dil_srs', 'dil_daily', 'dil_mistakes', 'dil_level', 'dil_goal', 'dil_exam', 'dil_exam_log', 'dil_writing'];
+    const restoreProgress = (pr, merge) => {
+        if (!pr) return;
+        PROGRESS_KEYS.forEach(k => {
+            if (pr[k] === undefined || pr[k] === null) return;
+            const old = localStorage.getItem(k);
+            if (merge && old) {
+                try { const a = JSON.parse(old), b = JSON.parse(pr[k]); if (a && b && typeof a === 'object' && !Array.isArray(a) && k !== 'dil_exam') localStorage.setItem(k, JSON.stringify({ ...b, ...a })); } catch (e) { }
+            } else localStorage.setItem(k, pr[k]);
+        });
+    };
+
     document.getElementById('btn-export-vault').addEventListener('click', () => {
         const fullBackup = {
-            vault: vault, storyVault: storyVault, aiCache: aiCache, chatHistoryVault: chatHistoryVault, notesVault: notesVault, studySessionsVault: studySessionsVault,
+            vault: vault, storyVault: storyVault, aiCache: aiCache, chatHistoryVault: chatHistoryVault, notesVault: notesVault, studySessionsVault: studySessionsVault, progress: Object.fromEntries(PROGRESS_KEYS.map(k => [k, localStorage.getItem(k)]).filter(x => x[1] !== null)),
             settings: { nativeLang: nativeLang, studyLang: studyLang, theme: localStorage.getItem('dil_theme_class') || "" }
         };
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullBackup));
-        const dlAnchorElem = document.createElement('a'); dlAnchorElem.setAttribute("href", dataStr); dlAnchorElem.setAttribute("download", "dil_ai_tam_yedek.json"); dlAnchorElem.click();
+        const url = URL.createObjectURL(new Blob([JSON.stringify(fullBackup)], { type: 'application/json' }));
+        const a = document.createElement('a'); a.href = url; a.download = `dil_ai_yedek_${U.dkey()}.json`; document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        alert("Yedek indirildi. API anahtarın dosyaya yazılmadı.");
     });
 
     document.getElementById('import-vault').addEventListener('change', (event) => {
@@ -1382,13 +1035,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isMerge = mergeCheckbox ? mergeCheckbox.checked : false; 
         
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = async (e) => {
             try {
                 const importedData = JSON.parse(e.target.result);
                 
                 if (Array.isArray(importedData)) {
                     // --- ESKİ TİP YEDEK YÜKLEME ---
-                    if(confirm(isMerge ? "Eski tip yedek mevcut kelimelere eklenecek. Onaylıyor musun?" : "Mevcut veriler silinip yedek yüklenecek. Emin misin?")) {
+                    if (await U.ask(isMerge ? "Yedekteki kelimeler mevcut kelimelerine eklenecek." : "Mevcut kelimelerin silinip yedektekiler yüklenecek.", { title: "Yedeği yükle?", yes: "Yükle", danger: !isMerge })) {
                         if (isMerge) {
                             importedData.forEach(item => {
                                 // Aynı kelime havuzda yoksa ekle
@@ -1397,17 +1050,16 @@ document.addEventListener('DOMContentLoaded', () => {
                         } else {
                             vault = importedData;
                         }
-                        sessionVault = [...vault]; localStorage.setItem('myVault', JSON.stringify(vault));
-                        currentCardIndex = 0; checkFlashcardState();
+                        saveVault(); if (window.renderPool) window.renderPool();
                         alert("Eski tip kelime yedeği başarıyla " + (isMerge ? "eklendi!" : "yüklendi!"));
                     }
                 } else if (importedData.vault !== undefined) {
                     // --- YENİ TİP TAM YEDEK YÜKLEME ---
                     const confirmMsg = isMerge 
-                        ? "Yedekteki veriler mevcut kayıtlarının üzerine EKLENECEK. Aynı kelime ve hikayeler atlanacak. Onaylıyor musun?"
-                        : "Mevcut tüm verilerin SİLİNİP sadece yedektekiler yüklenecek. Emin misin?";
+                        ? "Yedekteki veriler mevcut kayıtlarına eklenecek. Aynı kelime ve hikayeler atlanır."
+                        : "Mevcut bütün verilerin silinecek ve yalnızca yedektekiler kalacak.";
 
-                    if(confirm(confirmMsg)) {
+                    if (await U.ask(confirmMsg, { title: 'Yedeği yükle?', yes: 'Yükle', danger: !isMerge })) {
                         if (isMerge) {
                             // 1. KELİME HAVUZUNU BİRLEŞTİR
                             const importedVault = importedData.vault || [];
@@ -1444,8 +1096,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             aiCache = { ...(importedData.aiCache || {}), ...aiCache };
                             localStorage.setItem('dil_ai_cache', JSON.stringify(aiCache));
 
-                            alert("Yedekteki veriler mevcut kayıtlarına başarıyla EKLENDİ! Uygulama yenileniyor...");
-                            location.reload();
+                            restoreProgress(importedData.progress, true);
+                            alert("Yedek mevcut kayıtlarına eklendi.");
+                            setTimeout(() => location.reload(), 700);
 
                         } else {
                             // TAMAMEN ÜZERİNE YAZ (ESKİ MANTIK)
@@ -1461,8 +1114,9 @@ document.addEventListener('DOMContentLoaded', () => {
                                 localStorage.setItem('studyLang', importedData.settings.studyLang || "Almanca");
                                 localStorage.setItem('dil_theme_class', importedData.settings.theme || "");
                             }
-                            alert("Tüm veriler başarıyla değiştirildi! Uygulama yenileniyor..."); 
-                            location.reload(); 
+                            restoreProgress(importedData.progress, false);
+                            alert("Yedek yüklendi."); 
+                            setTimeout(() => location.reload(), 700); 
                         }
                     }
                 } else { alert("Geçersiz yedek dosyası!"); }
@@ -1474,5 +1128,4 @@ document.addEventListener('DOMContentLoaded', () => {
         reader.readAsText(file);
     });
 
-    checkFlashcardState();
 });

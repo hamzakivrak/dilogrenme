@@ -1,50 +1,23 @@
-const CACHE_NAME = 'dil-ai-v6';
+const CACHE = 'dil-ai-v30';
+const V = '?v=30';
+// İlk kurulumda hepsi önbelleğe alınır; uygulama internetsiz de açılır
+const CORE = ['./', 'index.html', 'style.css' + V, 'core.js' + V, 'app.js' + V, 'extras.js' + V, 'study.js' + V, 'pro.js' + V, 'manifest.json', 'icon-192.png', 'vendor/icons.css' + V,
+    'vendor/fa-solid-900.woff2', 'vendor/fa-regular-400.woff2', 'vendor/figtree-latin-wght-normal.woff2', 'vendor/figtree-latin-ext-wght-normal.woff2', 'vendor/literata-latin-wght-normal.woff2', 'vendor/literata-latin-ext-wght-normal.woff2',
+    ...['de-a1', 'de-a2', 'de-b1', 'de-b2', 'en-a1', 'en-a2', 'en-b1', 'en-b2', 'es-a1', 'fr-a1'].map(p => 'packs/' + p + '.json')];
 
-// Çekirdek dosyalar: ilk kurulumda önbelleğe alınır, böylece uygulama çevrimdışı da açılır.
-const CORE = [
-    './', 'index.html', 'style.css', 'extras.css', 'pro.css',
-    'app.js', 'extras.js', 'pro.js', 'manifest.json', 'icon-192.png'
-];
+self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => null)))).then(() => self.skipWaiting())));
 
-self.addEventListener('install', (event) => {
-    event.waitUntil(
-        caches.open(CACHE_NAME).then((cache) =>
-            // Tek bir dosya hata verse bile kurulum bozulmasın
-            Promise.all(CORE.map((u) => cache.add(u).catch(() => null)))
-        ).then(() => self.skipWaiting())
-    );
-});
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('dil-ai-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 
-self.addEventListener('activate', (event) => {
-    event.waitUntil(
-        caches.keys().then((cacheNames) => {
-            return Promise.all(
-                cacheNames.map((cacheName) => {
-                    if (cacheName !== CACHE_NAME) {
-                        return caches.delete(cacheName);
-                    }
-                })
-            );
-        }).then(() => self.clients.claim())
-    );
-});
-
-// AĞ-ÖNCELİKLİ (Network-First) STRATEJİ: Her zaman en güncel kodu çeker, internet yoksa önbelleği kullanır.
-self.addEventListener('fetch', (event) => {
-    const req = event.request;
-    // Sadece GET istekleri; Gemini API (POST) ve diğer API çağrıları SW'ye hiç girmesin
-    if (req.method !== 'GET' || req.url.includes('generativelanguage.googleapis.com')) return;
-
-    event.respondWith(
-        fetch(req).then((response) => {
-            if (response && (response.ok || response.type === 'opaque')) {
-                const copy = response.clone();
-                caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-            }
-            return response;
-        }).catch(() => {
-            // Sadece internet yoksa hafızadan kullan (?v=21 gibi sürüm eklerini yok say)
-            return caches.match(req, { ignoreSearch: true });
-        })
-    );
+// Önce ağ (en güncel sürüm); ağ yoksa ya da 4 saniyede gelmezse önbellek
+self.addEventListener('fetch', e => {
+    const req = e.request;
+    if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+    e.respondWith((async () => {
+        const net = fetch(req).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return r; });
+        const hit = await caches.match(req) || await caches.match(req, { ignoreSearch: true });
+        if (!hit) return net;
+        net.catch(() => {});
+        return Promise.race([net.catch(() => hit), new Promise(r => setTimeout(() => r(hit), 4000))]);
+    })());
 });

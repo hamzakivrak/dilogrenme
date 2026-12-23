@@ -1,372 +1,186 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>AI Dil Asistanı Pro</title>
+    <meta name="description" content="Hikaye, kelime kartları ve sınav hazırlığıyla dil öğrenme uygulaması">
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0f1115">
-    <link rel="stylesheet" href="style.css?v=21">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="extras.css?v=1">
-    <link rel="stylesheet" href="pro.css?v=1">
+    <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+    <meta name="theme-color" content="#1b212c">
+    <link rel="stylesheet" href="vendor/icons.css?v=30">
+    <link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
-
-    <div id="selection-tooltip" class="selection-tooltip hidden">Çevriliyor...</div>
+    <script src="core.js?v=30"></script>
+    <div id="selection-tooltip" class="selection-tooltip hidden"></div>
 
     <main id="app-content">
         <section id="tab-today" class="tab-section active"></section>
 
         <section id="tab-studio" class="tab-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h2 style="margin: 0;"><i class="fa-solid fa-pen-nib"></i> Stüdyo</h2>
-                <button id="btn-open-guide" style="background: none; border: none; color: var(--primary-color); font-size: 24px; cursor: pointer;" title="Nasıl Kullanılır?"><i class="fa-solid fa-circle-question"></i></button>
-            </div>
-            
-            <div class="ai-input-group">
-                <input type="text" id="story-prompt" placeholder="Örn: Ormanda kaybolan bir çocuk...">
-                <div style="display: flex; gap: 10px; margin-top: 10px;">
-                    <input type="number" id="story-count" placeholder="Adet" value="1" min="1" max="10" style="width: 80px;">
-                    <button id="btn-generate-story" class="action-btn" style="flex: 1;">Hikaye Üret</button>
+            <div class="head"><h2>Stüdyo</h2><button id="btn-open-guide" class="icon-btn" aria-label="Nasıl kullanılır?"><i class="fa-solid fa-question"></i></button></div>
+            <div class="panel">
+                <label class="label" for="story-prompt">Ne hakkında okumak istersin?</label>
+                <input type="text" id="story-prompt" class="field" placeholder="Örn. ormanda kaybolan bir çocuk" enterkeyhint="go">
+                <div class="chips hscroll" id="story-ideas"></div>
+                <div class="grid3">
+                    <label><span class="label">Seviye</span><select class="field" id="pro-lv"></select></label>
+                    <label><span class="label">Uzunluk</span><select class="field" id="pro-len"><option value="kisa">Kısa</option><option value="orta">Orta</option><option value="uzun">Uzun</option></select></label>
+                    <label><span class="label">Adet</span><input type="number" id="story-count" class="field" value="1" min="1" max="10" inputmode="numeric"></label>
                 </div>
+                <label class="check"><input type="checkbox" id="chk-use-words"><span>Çalıştığım kelimeleri hikayede kullan</span></label>
+                <button id="btn-generate-story" class="btn primary wide">Hikaye üret</button>
             </div>
-            <div class="section-header" style="margin-top: 25px; margin-bottom: 10px;">
-                <h3><i class="fa-solid fa-book-bookmark"></i> Hikaye Kütüphanesi</h3>
-            </div>
-            <div id="story-list-container">
-                <div class="empty-vault-msg">Henüz kayıtlı hikaye yok. Yukarıdan üretin.</div>
-            </div>
+            <details class="panel fold"><summary>Kendi metnini ekle</summary>
+                <input class="field" id="pro-own-title" placeholder="Başlık">
+                <textarea class="field" id="pro-own-text" rows="5" placeholder="Makale, haber veya ders metnini buraya yapıştır"></textarea>
+                <button class="btn ghost wide" id="pro-own-add">Kütüphaneye ekle</button>
+            </details>
+            <h3 class="sub">Hikaye kütüphanesi</h3>
+            <div id="story-list-container"></div>
         </section>
 
         <section id="tab-lab" class="tab-section">
-            <h2><i class="fa-solid fa-microscope"></i> Laboratuvar</h2>
-            <div id="analysis-status" class="status-badge hidden">
-                <i class="fa-solid fa-spinner"></i> <span>Yapay Zeka Metni Analiz Ediyor... Lütfen bekleyiniz.</span>
-            </div>
-            <div id="text-container" class="reading-text">Stüdyo'dan bir hikaye seçin...</div>
+            <div class="head"><h2>Lab</h2></div>
+            <div id="analysis-status" class="status-badge hidden"></div>
+            <div id="text-container" class="reading"><div class="empty"><i class="fa-solid fa-flask"></i><b>Okunacak metin yok</b><span>Stüdyo'dan bir hikaye seç. Burada kelimelere dokunup anlamlarına bakabilirsin.</span><button class="btn primary" onclick="U.nav('tab-studio')">Stüdyo'ya git</button></div></div>
 
             <div id="ai-drawer" class="drawer hidden">
                 <div class="drawer-header">
-                    <div style="display: flex; flex-direction: column; overflow: hidden; flex: 1; margin-right: 10px;">
-                        <span id="drawer-action-name" style="font-size: 11px; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 3px;">AI Asistan</span>
-                        <span id="drawer-title" style="font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;">...</span>
-                    </div>
-                    <button id="close-drawer" style="align-self: flex-start; padding-top: 5px;"><i class="fa-solid fa-xmark"></i></button>
+                    <div><span id="drawer-action-name">AI Asistan</span><span id="drawer-title"></span></div>
+                    <button id="close-drawer" class="icon-btn" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button>
                 </div>
-                <div id="extraction-container" class="drawer-content hidden" style="padding-bottom: 20px;">
-                    <button id="btn-save-extracted" class="action-btn hidden" style="margin-bottom: 15px; width: 100%; box-shadow: 0 4px 15px rgba(0,0,0,0.3);"><i class="fa-solid fa-star"></i> Seçilenleri Havuza At</button>
-                    <div id="extract-header-actions" class="hidden" style="margin-bottom: 15px; background: rgba(187, 134, 252, 0.1); padding: 12px; border-radius: 10px; border: 1px solid rgba(187, 134, 252, 0.3);">
-                        <label style="cursor:pointer; display:flex; align-items:center; gap:10px; font-weight:bold; color:var(--primary-color); font-size:15px;">
-                            <input type="checkbox" id="chk-select-all" style="width:20px; height:20px; accent-color:var(--primary-color);"> 
-                            <span>Tümünü Seç / Kaldır</span>
-                        </label>
-                    </div>
+                <div id="extraction-container" class="drawer-content hidden">
+                    <div id="extract-header-actions" class="hidden"><label class="check"><input type="checkbox" id="chk-select-all"><span>Tümünü seç</span></label></div>
                     <div id="extraction-list"></div>
+                    <button id="btn-save-extracted" class="btn primary wide sticky hidden">Seçilenleri havuza ekle</button>
                 </div>
-                <div id="chat-container" class="drawer-content">
-                    <div id="ai-response-content" style="display: flex; flex-direction: column; padding-bottom: 60px;"></div>
+                <div id="chat-container" class="drawer-content chatty">
+                    <div id="ai-response-content"></div>
                     <div class="drawer-input-area">
-                        <input type="text" id="drawer-chat-input" placeholder="Detay sor...">
-                        <button id="btn-drawer-send"><i class="fa-solid fa-paper-plane"></i></button>
+                        <input type="text" id="drawer-chat-input" class="field" placeholder="Bu cümle hakkında sor" enterkeyhint="send">
+                        <button id="btn-drawer-send" class="btn primary sq" aria-label="Gönder"><i class="fa-solid fa-paper-plane"></i></button>
                     </div>
                 </div>
             </div>
         </section>
 
         <section id="tab-vocab" class="tab-section">
-            <div class="top-sub-nav" style="display: flex; align-items: center; justify-content: space-between; background: transparent; border: none; box-shadow: none; padding: 0; margin-bottom: 20px; overflow: visible;">
-                <button id="btn-open-word-list" class="action-btn mini" title="Kelime Listesi" style="background: var(--surface-color); color: var(--text-color); border: 1px solid rgba(128,128,128,0.2); height: 44px; width: 44px; border-radius: 12px; display:flex; justify-content:center; align-items:center;"><i class="fa-solid fa-bars"></i></button>
-                
-                <div style="display: flex; flex: 1; margin: 0 10px; background: var(--surface-color); border-radius: 12px; overflow: hidden; border: 1px solid rgba(128,128,128,0.2);">
-                    <button class="sub-nav-btn active" data-sub="sub-kelimeler">Eğitim Kartları</button>
-                    <button class="sub-nav-btn" data-sub="sub-notlar">Notlar</button>
-                </div>
-
-                <button id="btn-open-past-sessions" class="action-btn mini" title="Çalışma Geçmişi" style="background: var(--surface-color); color: var(--text-color); border: 1px solid rgba(128,128,128,0.2); height: 44px; width: 44px; border-radius: 12px; display:flex; justify-content:center; align-items:center;"><i class="fa-solid fa-clock-rotate-left"></i></button>
-            </div>
-            
-            <div class="sub-content-area">
-                
-                <div id="sub-kelimeler" class="sub-section active">
-                    
-                    <div style="display:flex; gap:10px; margin-bottom: 10px;">
-                        <button id="btn-random-session" class="action-btn" style="flex:1; background: var(--secondary-color); color: #000; font-size:14px; box-shadow: 0 4px 15px rgba(3, 218, 198, 0.3);"><i class="fa-solid fa-dice"></i> Rastgele 20</button>
-                        <button id="btn-custom-session" class="action-btn" style="flex:1; background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); font-size:14px;"><i class="fa-solid fa-hand-pointer"></i> Kendim Seçeyim</button>
-                    </div>
-                    <button id="btn-sentence-quiz-start" class="action-btn" style="width: 100%; margin-bottom: 20px; background: var(--primary-color); color: #fff; font-size:14px;"><i class="fa-solid fa-pen-clip"></i> Rastgele 20 Cümle (Boşluk Doldurma)</button>
-                    
-                    <div id="flashcard-container" class="flashcard-container">
-                        </div>
-                    
-                    <div class="flashcard-controls hidden" id="flashcard-controls" style="margin-top: 15px;">
-                        <button id="btn-prev-card" class="action-btn mini"><i class="fa-solid fa-arrow-left"></i></button>
-                        <span id="card-counter" style="font-weight:bold; color:var(--text-color);">1 / 1</span>
-                        <button id="btn-next-card" class="action-btn mini"><i class="fa-solid fa-arrow-right"></i></button>
-                    </div>
-
-                    <div id="fc-chat-box" class="hidden" style="margin-top: 20px; background: var(--surface-color); border: 1px solid rgba(128,128,128,0.2); border-radius: 15px; padding: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
-                        <h4 style="margin-top:0; color:var(--primary-color); display:flex; justify-content:space-between;">
-                            <span><i class="fa-solid fa-robot"></i> Kart Asistanı</span>
-                            <button id="btn-clear-fc-chat" class="mini-btn" style="background:transparent; color:var(--nav-inactive); padding:0;"><i class="fa-solid fa-eraser"></i></button>
-                        </h4>
-                        <div id="fc-chat-content" style="max-height: 200px; overflow-y: auto; margin-bottom: 10px; font-size: 14px; display:flex; flex-direction:column;"></div>
-                        <div style="display: flex; gap: 10px;">
-                            <input type="text" id="fc-chat-input" placeholder="Bu kelime/cümle hakkında sor..." style="flex:1; padding: 10px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.3); background: rgba(0,0,0,0.2); color: var(--text-color); outline:none;">
-                            <button id="btn-fc-chat-send" class="action-btn mini" style="width:40px;"><i class="fa-solid fa-paper-plane"></i></button>
-                        </div>
-                    </div>
-
-                    <div class="quiz-controls hidden" id="quiz-controls">
-                        <div style="text-align: center; margin-bottom: 15px; font-size: 14px; color: var(--secondary-color); text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Yazılı Sınav</div>
-                        <div style="text-align: center; margin-bottom: 5px; font-weight: bold; font-size: 18px;" id="quiz-question-text">Türkçesi: ...</div>
-                        <div style="text-align: center; margin-bottom: 15px; font-size: 13px; color: var(--nav-inactive); font-style: italic;" id="quiz-hint-text"></div>
-                        <div style="display: flex; gap: 10px;">
-                            <input type="text" id="quiz-input" placeholder="Hedef dilde yazın..." style="flex:1; padding: 12px; border-radius: 10px; border: 1px solid rgba(128,128,128,0.4); background: rgba(0,0,0,0.2); color: var(--text-color); outline: none; text-align: center; font-size: 16px;">
-                            <button id="btn-quiz-check" class="action-btn" style="border-radius: 10px; width: 50px;"><i class="fa-solid fa-paper-plane"></i></button>
-                        </div>
-                        <div id="quiz-feedback" style="text-align: center; margin-top: 10px; font-weight: bold; font-size: 14px; min-height: 20px;"></div>
-                        
-                        <div style="display:flex; justify-content:space-between; margin-top:15px;">
-                            <button id="btn-quiz-prev" class="action-btn mini" style="background: rgba(128,128,128,0.2); color: var(--text-color);"><i class="fa-solid fa-arrow-left"></i> Önceki</button>
-                            <button id="btn-quiz-next" class="action-btn mini" style="background: rgba(128,128,128,0.2); color: var(--text-color);">Sonraki <i class="fa-solid fa-arrow-right"></i></button>
-                        </div>
-                    </div>
-                </div>
-
-                <div id="sub-notlar" class="sub-section hidden">
-                    
-                    <div style="background: rgba(128,128,128,0.05); padding: 15px; border-radius: 12px; border: 1px solid rgba(128,128,128,0.2); margin-bottom: 20px; display:flex; flex-direction:column; gap:10px;">
-                        <strong style="color:var(--primary-color); font-size:14px;"><i class="fa-solid fa-pen-to-square"></i> Kendi Notunu Ekle</strong>
-                        <input type="text" id="manual-note-title" placeholder="Not Başlığı..." style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(128,128,128,0.3); color: var(--text-color); outline:none;">
-                        <textarea id="manual-note-content" placeholder="Notunuzu buraya yazın veya yapıştırın..." rows="3" style="padding: 10px; border-radius: 8px; background: rgba(0,0,0,0.2); border: 1px solid rgba(128,128,128,0.3); color: var(--text-color); resize: vertical; outline:none; font-family:inherit;"></textarea>
-                        <button id="btn-add-manual-note" class="action-btn mini" style="align-self: flex-end;"><i class="fa-solid fa-plus"></i> Havuza Ekle</button>
-                    </div>
-
-                    <div class="section-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                        <h3><i class="fa-solid fa-book-open-reader"></i> Gramer Notları</h3>
-                        <details class="hide-delete" style="position: relative;">
-                            <summary style="cursor: pointer; color: var(--nav-inactive); list-style: none;"><i class="fa-solid fa-ellipsis-vertical" style="padding: 5px 15px; font-size: 18px;"></i></summary>
-                            <div style="position: absolute; right: 0; top: 100%; background: var(--surface-color); border: 1px solid rgba(128,128,128,0.3); border-radius: 8px; padding: 5px; z-index: 100; box-shadow: 0 4px 15px rgba(0,0,0,0.5); backdrop-filter: blur(10px);">
-                                <button id="btn-clear-all-notes" class="mini-btn" style="white-space: nowrap; background: transparent; color: #cf6679; border: 1px solid #cf6679;"><i class="fa-solid fa-trash-can"></i> Tümünü Sil</button>
-                            </div>
-                        </details>
-                    </div>
-                    <div id="notes-list-container"><div class="empty-vault-msg">Henüz kaydedilmiş not yok. AI analizlerini Notlara Ekle butonuyla buraya alabilirsin.</div></div>
-                </div>
-
+            <div class="head"><h2>Havuz</h2><div class="head-btns"><button id="btn-open-past-sessions" class="icon-btn" aria-label="Çalışma geçmişi"><i class="fa-solid fa-clock-rotate-left"></i></button><button id="btn-open-word-list" class="icon-btn" aria-label="Toplu seç ve sil"><i class="fa-solid fa-list-check"></i></button></div></div>
+            <div class="seg"><button class="sub-nav-btn active" data-sub="sub-kelimeler">Kelimeler</button><button class="sub-nav-btn" data-sub="sub-notlar">Notlar</button></div>
+            <div id="sub-kelimeler" class="sub-section"></div>
+            <div id="sub-notlar" class="sub-section hidden">
+                <details class="panel fold"><summary>Kendi notunu ekle</summary>
+                    <input type="text" id="manual-note-title" class="field" placeholder="Başlık">
+                    <textarea id="manual-note-content" class="field" placeholder="Notunu yaz veya yapıştır" rows="4"></textarea>
+                    <button id="btn-add-manual-note" class="btn ghost wide">Notu ekle</button>
+                </details>
+                <div id="notes-list-container"></div>
+                <button id="btn-clear-all-notes" class="linkbtn danger">Tüm notları sil</button>
             </div>
         </section>
 
         <section id="tab-settings" class="tab-section">
-            <h2><i class="fa-solid fa-gear"></i> Ayarlar</h2>
-            <div class="settings-card">
-                <div class="setting-item api-box">
-                    <strong>Gemini API Anahtarları</strong>
-                    <input type="password" id="api-key-input" placeholder="Anahtarları virgülle ayırarak girin...">
-                    <button id="btn-save-key" class="action-btn">Kaydet</button>
-                </div>
-                
-                <div class="setting-item">
-                    <div class="setting-info"><strong>Ana Dil</strong><span>Senin anladığın dil</span></div>
-                    <select id="native-language" class="styled-select">
-                        <option value="Türkçe" selected>Türkçe</option>
-                        <option value="İngilizce">İngilizce</option>
-                    </select>
-                </div>
-
-                <div class="setting-item">
-                    <div class="setting-info"><strong>Öğrenilen Dil</strong><span>Hedef dil</span></div>
-                    <select id="study-language" class="styled-select">
-                        <option value="Almanca" selected>Almanca</option>
-                        <option value="İngilizce">İngilizce</option>
-                        <option value="İspanyolca">İspanyolca</option>
-                        <option value="Fransızca">Fransızca</option>
-                    </select>
-                </div>
-                
-               <div class="setting-item backup-box" style="flex-direction: column; align-items: flex-start; gap: 10px;">
-    <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
-        <div class="setting-info">
-            <strong>Tüm Verileri Yedekle</strong>
-            <span>Hikaye, kelime, sohbet ve ayarları aktar</span>
-        </div>
-        <div class="backup-actions">
-            <button id="btn-export-vault" class="action-btn mini"><i class="fa-solid fa-download"></i></button>
-            <label for="import-vault" class="action-btn mini file-label"><i class="fa-solid fa-upload"></i></label>
-            <input type="file" id="import-vault" accept=".json" style="display:none;">
-        </div>
-    </div>
-    <label style="font-size: 13px; color: var(--nav-inactive); display: flex; align-items: center; gap: 8px; cursor: pointer; margin-top: 5px;">
-        <input type="checkbox" id="chk-merge-backup" checked style="width: 16px; height: 16px; accent-color: var(--primary-color);">
-        Yedektekileri mevcut verilere EKLE (Silme)
-    </label>
-</div>
-
-                <div class="setting-item">
-                    <div class="setting-info"><strong>Görünüm</strong><span>Tema Seçimi</span></div>
-                    <select id="theme-select" class="styled-select">
-                        <option value="theme-pro">Pro (Koyu)</option>
-                        <option value="theme-pro-light">Pro (Açık)</option>
-                        <option value="">Gece (Koyu Mor)</option>
-                        <option value="theme-light">Gündüz (Beyaz)</option>
-                        <option value="theme-ice">Buz Mavisi (Ferah)</option>
-                        <option value="theme-cotton">Pamuk Şeker (Pembe)</option>
-                        <option value="theme-fire">Ateş (Kırmızı Koyu)</option>
-                        <option value="theme-ocean">Okyanus (Derin Mavi)</option>
-                    </select>
-                </div>
-                
-                <details class="setting-item advanced-settings" style="flex-direction: column; align-items: flex-start; gap: 10px;">
-                    <summary><strong><i class="fa-solid fa-triangle-exclamation"></i> Gelişmiş Ayarlar</strong></summary>
-                    <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(128,128,128,0.3);">
-                        <div class="setting-info"><strong>Gelişmiş Veri Yöneticisi</strong><span>Kayıtları seçerek sil</span></div>
-                        <button id="btn-open-delete-modal" class="action-btn mini" style="background:#cf6679;">Yönet</button>
-                    </div>
-                </details>
+            <div class="head"><h2>Ayarlar</h2></div>
+            <h3 class="sub">Öğrenme</h3>
+            <div class="panel list">
+                <div class="set"><div><b>Öğrenilen dil</b></div><select id="study-language" class="field"><option value="Almanca">Almanca</option><option value="İngilizce">İngilizce</option><option value="İspanyolca">İspanyolca</option><option value="Fransızca">Fransızca</option></select></div>
+                <div class="set"><div><b>Ana dil</b></div><select id="native-language" class="field"><option value="Türkçe">Türkçe</option><option value="İngilizce">İngilizce</option></select></div>
+                <button class="set go" id="pro-s-goals"><div><b>Hedeflerim</b><span>Seviye, günlük hedef, sınav tarihi</span></div><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="set go" id="pro-s-packs"><div><b>Kelime paketleri</b><span>Hazır paketler ve konuya göre paket</span></div><i class="fa-solid fa-chevron-right"></i></button>
+            </div>
+            <h3 class="sub">Yapay zeka</h3>
+            <div class="panel">
+                <label class="label" for="api-key-input">Gemini API anahtarı</label>
+                <input type="password" id="api-key-input" class="field" placeholder="Birden fazlaysa virgülle ayır" autocomplete="off">
+                <div class="row2"><button id="btn-test-key" class="btn ghost">Anahtarı dene</button><button id="btn-save-key" class="btn primary">Kaydet</button></div>
+                <label class="label" for="model-select">Yanıt kalitesi</label>
+                <select id="model-select" class="field"><option value="">Hızlı (günlük kullanım)</option><option value="gemini-3.8-flash">Ayrıntılı (kotayı çabuk bitirir)</option></select>
+            </div>
+            <h3 class="sub">Görünüm ve ses</h3>
+            <div class="panel list">
+                <div class="set"><div><b>Tema</b></div><select id="theme-select" class="field"><option value="theme-auto">Telefona uy</option><option value="theme-pro-light">Açık</option><option value="theme-pro">Koyu</option><option value="">Gece (mor)</option><option value="theme-light">Gündüz (mor)</option><option value="theme-ice">Buz mavisi</option><option value="theme-cotton">Pamuk şeker</option><option value="theme-fire">Ateş</option><option value="theme-ocean">Okyanus</option></select></div>
+                <div class="set"><div><b>Okuma yazısı</b></div><select id="fs-select" class="field"><option value="">Normal</option><option value="22px">Büyük</option><option value="26px">Çok büyük</option></select></div>
+                <div class="set"><div><b>Seslendirme hızı</b></div><select id="rate-select" class="field"><option value="1">Normal</option><option value="0.7">Yavaş</option><option value="0.5">Çok yavaş</option></select></div>
+                <label class="set"><div><b>Animasyonları kapat</b></div><input type="checkbox" id="chk-noanim"></label>
+            </div>
+            <h3 class="sub">Veriler</h3>
+            <div class="panel list">
+                <button class="set go" id="btn-export-vault"><div><b>Yedek indir</b><span>Kelime, hikaye, not ve ilerlemen</span></div><i class="fa-solid fa-download"></i></button>
+                <label class="set go" for="import-vault"><div><b>Yedek yükle</b><span>Daha önce indirdiğin dosyayı seç</span></div><i class="fa-solid fa-upload"></i></label>
+                <input type="file" id="import-vault" accept=".json" hidden>
+                <label class="set"><div><b>Yüklerken mevcut verileri koru</b><span>Kapalıysa mevcut veriler silinir</span></div><input type="checkbox" id="chk-merge-backup" checked></label>
+                <button class="set go" id="pro-s-anki"><div><b>Anki için dışa aktar</b></div><i class="fa-solid fa-file-export"></i></button>
+                <button class="set go" id="pro-s-intro"><div><b>Kurulum sihirbazını aç</b></div><i class="fa-solid fa-chevron-right"></i></button>
+                <button class="set go dangerous" id="btn-open-delete-modal"><div><b>Veri sil</b><span>Neyin silineceğini sen seçersin</span></div><i class="fa-solid fa-chevron-right"></i></button>
             </div>
         </section>
     </main>
 
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" aria-label="Ana menü">
         <button class="nav-btn active" data-target="tab-today"><i class="fa-solid fa-house"></i><span>Bugün</span></button>
         <button class="nav-btn" data-target="tab-studio"><i class="fa-solid fa-book-open"></i><span>Stüdyo</span></button>
         <button class="nav-btn" data-target="tab-lab"><i class="fa-solid fa-flask"></i><span>Lab</span></button>
-        <button class="nav-btn" data-target="tab-vocab"><i class="fa-solid fa-star"></i><span>Havuz</span></button>
+        <button class="nav-btn" data-target="tab-vocab"><i class="fa-solid fa-layer-group"></i><span>Havuz</span></button>
         <button class="nav-btn" data-target="tab-settings"><i class="fa-solid fa-gear"></i><span>Ayarlar</span></button>
     </nav>
 
-    <div id="guide-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-height: 85vh; overflow-y: auto;">
-            <h3 style="color:var(--primary-color); margin-top:0; border-bottom: 1px solid rgba(128,128,128,0.2); padding-bottom: 10px;"><i class="fa-solid fa-rocket"></i> AI Dil Asistanı Pro</h3>
-            <p style="font-size: 15px;">Hoş geldin! Bu uygulama, cebinde taşıyabileceğin <strong>özel bir dil öğretmenidir</strong>. Yapay zeka ile sana özel okuma metinleri üretir, cümleleri kelime kelime analiz eder ve akıllı sınavlarla bu kelimeleri ezberlemeni sağlar.</p>
-            
-            <div class="guide-step">
-                <strong>⚙️ Adım 0: Motoru Çalıştır (Ayarlar)</strong>
-                Uygulamanın çalışması için önce <strong>Ayarlar</strong> sekmesine git. "Gemini API Anahtarı" yazan yere kendi anahtarını yapıştır ve kaydet. Sonra hemen altından dillerini seç.
-            </div>
+    <div id="guide-modal" class="modal-overlay hidden"><div class="modal-content rich">
+        <h3>Nasıl kullanılır?</h3>
+        <p><b>Bugün.</b> Her gün buradan başla. “Derse başla” o gün tekrar etmen gereken kelimeleri ve birkaç yeni kelimeyi sırayla çalıştırır.</p>
+        <p><b>Stüdyo.</b> Bir konu yaz, seviyene uygun hikaye üretilsin. Kendi metnini de ekleyebilirsin.</p>
+        <p><b>Lab.</b> Hikayeyi burada okursun. Bir kelimeye dokununca anlamı açılır ve havuza ekleyebilirsin. “İncele” cümlenin gramerini açıklar, “Ayıkla” içindeki kelimeleri listeler.</p>
+        <p><b>Havuz.</b> Bütün kelimelerin ve notların burada durur. İstediğin alıştırma türünü seçip çalışabilirsin.</p>
+        <p><b>Yedek.</b> Verilerin yalnızca bu cihazın tarayıcısında durur. Tarayıcı verilerini silersen onlar da gider, bu yüzden Ayarlar'dan ara sıra yedek indir.</p>
+        <button id="btn-close-guide" class="btn primary wide">Tamam</button>
+    </div></div>
 
-            <div class="guide-step">
-                <strong>📖 Adım 1: Metin Üret (Stüdyo)</strong>
-                Stüdyo senin fabrikan. Yukarıya sadece bir konu yaz ve <strong>"Hikaye Üret"</strong> butonuna bas. Çıkan hikayeye tıkla ve <strong>"Laboratuvara Aktar"</strong> de.
-            </div>
+    <div id="session-prep-modal" class="modal-overlay hidden"><div class="modal-content col">
+        <h3>Kelime seçimi</h3><p id="prep-modal-desc" class="muted"></p>
+        <div class="bar2"><label class="check"><input type="checkbox" id="chk-prep-select-all" checked><span>Tümünü seç</span></label><button id="btn-prep-replace" class="linkbtn">İşaretsizleri değiştir</button></div>
+        <div id="prep-word-list" class="scroll"></div>
+        <div class="row2"><button id="btn-prep-close" class="btn ghost">Vazgeç</button><button id="btn-prep-start" class="btn primary">Başla</button></div>
+    </div></div>
 
-            <div class="guide-step">
-                <strong>🔬 Adım 2: Parçalara Ayır (Lab)</strong>
-                Burası ameliyathane! Gönderdiğin hikaye burada cümle cümle ayrılır. Her cümlenin altındaki butonlarla:
-                <ul>
-                    <li>🔊 <strong>Dinle:</strong> Cümleyi orijinal dilde telaffuz eder.</li>
-                    <li>🇹🇷 <strong>Çevir:</strong> Türkçe çevirisini verir.</li>
-                    <li>🔍 <strong>İncele:</strong> Öğretmen gibi cümlenin gramerini açıklar. Buradan Yapay Zekaya soru sorabilir ve cevapları <strong>"Notlara Ekle"</strong> diyerek kaydedebilirsin.</li>
-                    <li>📋 <strong>Ayıkla:</strong> Cümledeki kelimeleri çıkarır. Bilmediğin kelimeleri seçip <strong>"Havuza At"</strong> tuşuyla ezber listene gönderirsin.</li>
-                </ul>
-            </div>
+    <div id="word-list-modal" class="modal-overlay hidden"><div class="modal-content col">
+        <div class="bar2"><h3>Toplu düzenle</h3><button id="btn-close-word-list" class="icon-btn" aria-label="Kapat"><i class="fa-solid fa-xmark"></i></button></div>
+        <div class="bar2"><label class="check"><input type="checkbox" id="chk-select-all-words"><span>Tümünü seç</span></label><button id="btn-delete-selected-words" class="linkbtn danger">Seçilenleri sil</button></div>
+        <div id="modal-vault-list" class="scroll"></div>
+    </div></div>
 
-            <div class="guide-step" style="border-bottom:none;">
-                <strong>🧠 Adım 3: Kas Yapma Zamanı (Havuz)</strong>
-                Kaydettiğin tüm kelimeler ve notlar buradadır. 
-                <ul>
-                    <li><strong>Akıllı Çalışma:</strong> Rastgele 20 kelime butonuyla çalışmaya başla. Kartlarla çalıştıktan sonra sistem seni <strong>Yazılı Sınava</strong> sokar!</li>
-                    <li><strong>Geçmiş (Saat İkonu):</strong> Eski kelime gruplarını tekrar etmek için kullan.</li>
-                    <li><strong>Kelime Listesi (Üç Çizgi):</strong> Kaydettiğin kelimeleri topluca gör/sil.</li>
-                    <li><strong>Notlar (Orta Sekme):</strong> AI'dan kaydettiğin altın gramer notlarını oku.</li>
-                </ul>
-            </div>
+    <div id="past-sessions-modal" class="modal-overlay hidden"><div class="modal-content col">
+        <h3>Çalışma geçmişi</h3><p class="muted">Eski bir kelime grubunu yeniden çalışabilirsin.</p>
+        <div id="past-sessions-list" class="scroll"></div>
+        <button id="btn-close-past-sessions" class="btn ghost wide">Kapat</button>
+    </div></div>
 
-            <div style="background: rgba(207, 102, 121, 0.1); padding: 12px; border-radius: 8px; border: 1px solid rgba(207, 102, 121, 0.3); margin-top: 10px;">
-                <strong style="color: #cf6679; font-size: 14px;">💾 Unutma: Emeğini Yedekle!</strong>
-                <p style="margin: 5px 0 0 0; font-size: 13px;">Uygulama tüm verileri telefonun tarayıcı hafızasına kaydeder. Geçmişi silersen kelimelerin de gider! Bu yüzden ara sıra <strong>Ayarlar -> Tüm Verileri Yedekle</strong> diyerek kelimelerini ve hikayelerini telefonuna ufak bir dosya olarak indirmeyi unutma.</p>
-            </div>
+    <div id="delete-modal" class="modal-overlay hidden"><div class="modal-content">
+        <h3>Veri sil</h3><p class="muted">Silinecekleri işaretle.</p>
+        <label class="check"><input type="checkbox" id="chk-del-cache"><span>Hazır analizler (yeniden üretilebilir)</span></label>
+        <label class="check"><input type="checkbox" id="chk-del-chat"><span>Yapay zekaya sorduğun sorular</span></label>
+        <label class="check"><input type="checkbox" id="chk-del-stories"><span>Hikaye kütüphanesi</span></label>
+        <label class="check"><input type="checkbox" id="chk-del-vault"><span>Bütün kelimeler ve ilerlemeleri</span></label>
+        <label class="check"><input type="checkbox" id="chk-del-notes"><span>Notlar</span></label>
+        <label class="check"><input type="checkbox" id="chk-del-sessions"><span>Çalışma geçmişi</span></label>
+        <div class="row2"><button id="btn-cancel-del" class="btn ghost">Vazgeç</button><button id="btn-confirm-del" class="btn danger">Seçilenleri sil</button></div>
+    </div></div>
 
-            <button id="btn-close-guide" class="action-btn" style="width: 100%; margin-top: 20px;">Anladım, Başlayalım!</button>
-        </div>
-    </div>
+    <div id="note-title-modal" class="modal-overlay top hidden"><div class="modal-content">
+        <h3>Notu kaydet</h3>
+        <label class="label" for="note-title-input">Başlık</label><input type="text" id="note-title-input" class="field" placeholder="Örn. Akkusativ alan edatlar">
+        <div class="row2"><button id="btn-cancel-note" class="btn ghost">Vazgeç</button><button id="btn-save-note-confirm" class="btn primary">Kaydet</button></div>
+    </div></div>
 
-    <div id="session-prep-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-height: 85vh; display: flex; flex-direction: column; width: 95%; max-width: 500px; padding: 20px;">
-            <h3 style="margin-top:0; color:var(--primary-color);"><i class="fa-solid fa-list-check"></i> Kelime Seçimi</h3>
-            <p id="prep-modal-desc">Çalışmak istediğiniz kelimeleri seçin.</p>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(128,128,128,0.2);">
-                <label style="cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:bold; color:var(--text-color); font-size:14px;">
-                    <input type="checkbox" id="chk-prep-select-all" checked style="width:18px; height:18px; accent-color:var(--primary-color);"> Tümünü Seç
-                </label>
-                <button id="btn-prep-replace" class="mini-btn" style="background:transparent; color:var(--secondary-color); border:1px solid var(--secondary-color);"><i class="fa-solid fa-rotate"></i> Değiştir</button>
-            </div>
-
-            <div id="prep-word-list" style="overflow-y: auto; flex: 1; padding-right: 5px; margin-bottom: 15px;"></div>
-
-            <button id="btn-prep-start" class="action-btn" style="width:100%;"><i class="fa-solid fa-play"></i> Seçili Kelimelerle Başla</button>
-            <button id="btn-prep-close" class="action-btn" style="width:100%; margin-top:10px; background:rgba(128,128,128,0.3);">İptal Et</button>
-        </div>
-    </div>
-
-    <div id="word-list-modal" class="modal-overlay hidden">
-        <div class="modal-content" style="max-height: 85vh; display: flex; flex-direction: column; width: 95%; max-width: 500px; padding: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
-                <h3 style="margin: 0; color:var(--primary-color);"><i class="fa-solid fa-list"></i> Kelime Listesi</h3>
-                <button id="btn-close-word-list" style="background: none; border: none; color: var(--text-color); font-size: 24px; cursor: pointer;"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(128,128,128,0.2);">
-                <label style="cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:bold; color:var(--text-color); font-size:14px;">
-                    <input type="checkbox" id="chk-select-all-words" style="width:18px; height:18px; accent-color:var(--primary-color);"> Tümünü Seç
-                </label>
-                <button id="btn-delete-selected-words" class="mini-btn" style="background:transparent; color:#cf6679; border:1px solid #cf6679;"><i class="fa-solid fa-trash-can"></i> Seçilenleri Sil</button>
-            </div>
-            
-            <div id="modal-vault-list" style="overflow-y: auto; flex: 1; padding-right: 5px;"></div>
-        </div>
-    </div>
-
-    <div id="past-sessions-modal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3><i class="fa-solid fa-clock-rotate-left"></i> Çalışma Geçmişi</h3>
-            <p>Daha önce çalıştığınız kelime gruplarını aralıklı tekrar için yeniden çalışın:</p>
-            <div id="past-sessions-list" style="max-height: 40vh; overflow-y: auto; margin-bottom: 15px; padding-right:5px;"></div>
-            <button id="btn-close-past-sessions" class="action-btn" style="width: 100%; background:rgba(128,128,128,0.5);">Kapat</button>
-        </div>
-    </div>
-
-    <div id="delete-modal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3><i class="fa-solid fa-triangle-exclamation"></i> Veri Silme Yöneticisi</h3>
-            <p>Hangi verilerin tamamen silinmesini istediğini seç:</p>
-            <label><input type="checkbox" id="chk-del-cache"> <strong>AI Önbelleği</strong> (Hızlı analiz verileri)</label>
-            <label><input type="checkbox" id="chk-del-chat"> <strong>Sohbet Geçmişi</strong> (Yapay zekaya sorulan sorular)</label>
-            <label><input type="checkbox" id="chk-del-stories"> <strong>Hikaye Kütüphanesi</strong> (Tüm kayıtlı metinler)</label>
-            <label><input type="checkbox" id="chk-del-vault"> <strong>Kelime Havuzu</strong> (Tüm eğitim kartları)</label>
-            <label><input type="checkbox" id="chk-del-notes"> <strong>Gramer Notları</strong> (Kendi kaydettiğin notlar)</label>
-            <label><input type="checkbox" id="chk-del-sessions"> <strong>Çalışma Geçmişi</strong> (Kaydedilen oturumlar)</label>
-            <div style="display:flex; gap:10px; margin-top:25px;">
-                <button id="btn-cancel-del" class="action-btn" style="background:rgba(128,128,128,0.5); flex:1;">İptal</button>
-                <button id="btn-confirm-del" class="action-btn" style="background:#cf6679; flex:1;">Seçilenleri Sil</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="note-title-modal" class="modal-overlay hidden">
-        <div class="modal-content">
-            <h3><i class="fa-solid fa-bookmark"></i> Notu Kaydet</h3>
-            <p>Bu analizi hatırlamak için bir başlık belirle:</p>
-            <input type="text" id="note-title-input" placeholder="Örn: Akkusativ Alan Edatlar..." style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(128,128,128,0.4); background: transparent; color: var(--text-color); margin-bottom: 15px; outline:none; font-size:15px;">
-            <div style="display:flex; gap:10px;">
-                <button id="btn-cancel-note" class="action-btn" style="background:rgba(128,128,128,0.5); flex:1;">İptal</button>
-                <button id="btn-save-note-confirm" class="action-btn" style="background:var(--secondary-color); color:#000; flex:1;">Kaydet</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
-    <script src="extras.js?v=1"></script>
-    <script src="pro.js?v=1"></script>
+    <script src="app.js?v=30"></script>
+    <script src="extras.js?v=30"></script>
+    <script src="study.js?v=30"></script>
+    <script src="pro.js?v=30"></script>
     <script>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
-      }
+      if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
     </script>
 </body>
 </html>
