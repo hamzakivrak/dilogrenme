@@ -91,10 +91,44 @@ window.U = (() => {
   const say = (m, o) => (window.toast ? window.toast(m, o) : 0);
   const nav = id => { const b = document.querySelector('.nav-btn[data-target="' + id + '"]'); if (b) b.click(); };
 
+  /* ---- API anahtarları: herhangi bir metnin içinden ayıklanır, Gemini önce gelir ---- */
+  const KEY_RX = /(?<![A-Za-z0-9])(?:AIza[A-Za-z0-9_-]{35}(?![A-Za-z0-9])|AQ\.[A-Za-z0-9_-]{30,}|gsk_[A-Za-z0-9]{40,})/g;
+  const isGroq = k => k.startsWith('gsk_');
+  const findKeys = t => sortKeys(String(t || '').replace(/[\u200b-\u200d\u2060\ufeff]/g, '').match(KEY_RX) || []);
+  const sortKeys = a => { const u = [...new Set(a)]; return [...u.filter(k => !isGroq(k)), ...u.filter(isGroq)]; };
+  // Elle yazılan kutu: tanınan biçim yoksa virgül/boşlukla ayrılanlar olduğu gibi alınır
+  const parseKeys = t => { const f = findKeys(t); return f.length ? f : sortKeys(String(t || '').split(/[\s,;]+/).filter(Boolean)); };
+  const storedKeys = () => parseKeys(LS.getItem('gemini_api_keys'));
+  const keySummary = (a = storedKeys()) => { const g = a.filter(k => !isGroq(k)).length, q = a.length - g; return a.length ? [g ? g + ' Gemini' : '', q ? q + ' Groq' : ''].filter(Boolean).join(', ') + ' anahtarı kayıtlı' : 'Kayıtlı anahtar yok'; };
+  async function readText(file) {
+    const b = new Uint8Array(await file.arrayBuffer());
+    const enc = b[0] === 0xff && b[1] === 0xfe ? 'utf-16le' : b[0] === 0xfe && b[1] === 0xff ? 'utf-16be' : 'utf-8'; // Not Defteri "Unicode" dosyaları
+    return new TextDecoder(enc).decode(b);
+  }
+  // Txt seçtirir, bulunan anahtarları mevcutlara ekler
+  function keyFile(done) {
+    const i = Object.assign(document.createElement('input'), { type: 'file', accept: '.txt,.md,.csv,.json,text/*', multiple: true, hidden: true });
+    document.body.appendChild(i);
+    i.addEventListener('cancel', () => i.remove());
+    i.onchange = async () => {
+      let found = [];
+      try { for (const f of i.files) found.push(...findKeys(await readText(f))); } catch (e) { i.remove(); say('Dosya okunamadı.'); return; }
+      i.remove(); found = sortKeys(found);
+      if (!found.length) { say('Dosyada AIza, AQ. veya gsk_ ile başlayan geçerli bir anahtar bulunamadı.'); return; }
+      const old = storedKeys(), all = sortKeys([...old, ...found]);
+      window.__app.setKeys(all.join(','));
+      const n = all.length - old.length;
+      say(n ? n + ' yeni anahtar eklendi. ' + keySummary(all) + '.' : 'Dosyadaki anahtarlar zaten kayıtlı.');
+      if (done) done();
+    };
+    i.click();
+  }
+
   /* ---- Yapay zeka anahtarı yoksa yönlendir ---- */
   function needKey() {
     if ((LS.getItem('gemini_api_keys') || '').trim()) return true;
-    const s = sheet('Yapay zeka anahtarı gerekli', '<p class="muted">Bu bölüm Google Gemini ile çalışır. Anahtarı bir kez eklemen yeterli.</p><ol class="steps"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> sayfasını aç</li><li>“Create API key” ile anahtar oluştur ve kopyala</li><li>Buraya yapıştır</li></ol><input class="field" type="password" placeholder="API anahtarı" autocomplete="off"><p class="muted small">Anahtar yalnızca bu cihazda durur.</p><button class="btn primary wide">Kaydet</button>');
+    const s = sheet('Yapay zeka anahtarı gerekli', '<p class="muted">Bu bölüm Google Gemini veya Groq ile çalışır. Anahtarı bir kez eklemen yeterli.</p><ol class="steps"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> sayfasını aç</li><li>“Create API key” ile anahtar oluştur ve kopyala</li><li>Buraya yapıştır</li></ol><input class="field" type="password" placeholder="API anahtarı" autocomplete="off"><p class="muted small">Anahtar yalnızca bu cihazda durur.</p><button class="btn primary wide">Kaydet</button><button class="linkbtn" data-file>Anahtarları txt dosyasından yükle</button>');
+    s.q('[data-file]').onclick = () => keyFile(() => s.close());
     s.q('.btn').onclick = () => { const k = s.q('input').value.trim(); if (!k) return; window.__app.setKeys(k); s.close(); say('Anahtar kaydedildi. Şimdi tekrar dene.'); };
     return false;
   }
@@ -123,7 +157,7 @@ window.U = (() => {
   }
   const hush = () => { try { speechSynthesis.cancel(); } catch (e) {} };
 
-  return { $, LS, DAY, jget, jset, esc, dkey, low, shuffle, icon, LANGS, studyLang, clean, article, wordHTML, sentences, parseJson, layer, sheet, ask, say, nav, needKey, cat, speak, hush };
+  return { $, LS, DAY, jget, jset, esc, dkey, low, shuffle, icon, LANGS, studyLang, clean, article, wordHTML, sentences, parseJson, layer, sheet, ask, say, nav, needKey, isGroq, findKeys, parseKeys, storedKeys, keySummary, keyFile, cat, speak, hush };
 })();
 
 /* Tema: ilk boyamadan önce uygulanır */

@@ -1,5 +1,5 @@
-const CACHE = 'dil-ai-v30';
-const V = '?v=30';
+const CACHE = 'dil-ai-v31';
+const V = '?v=31';
 // İlk kurulumda hepsi önbelleğe alınır; uygulama internetsiz de açılır
 const CORE = ['./', 'index.html', 'style.css' + V, 'core.js' + V, 'app.js' + V, 'extras.js' + V, 'study.js' + V, 'pro.js' + V, 'manifest.json', 'icon-192.png', 'vendor/icons.css' + V,
     'vendor/fa-solid-900.woff2', 'vendor/fa-regular-400.woff2', 'vendor/figtree-latin-wght-normal.woff2', 'vendor/figtree-latin-ext-wght-normal.woff2', 'vendor/literata-latin-wght-normal.woff2', 'vendor/literata-latin-ext-wght-normal.woff2',

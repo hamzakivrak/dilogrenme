@@ -10,8 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // --- GLOBAL DEĞİŞKENLER VE HAFIZA ---
     let rawKeys = localStorage.getItem('gemini_api_keys') || "";
-    let API_KEYS = rawKeys ? rawKeys.split(',').map(k => k.trim()).filter(k => k !== "") : [];
-    let currentKeyIndex = 0; 
+    let API_KEYS = U.parseKeys(rawKeys); // Gemini anahtarları başta, Groq sonda
 
     let nativeLang = localStorage.getItem('nativeLang') || "Türkçe";
     let studyLang = localStorage.getItem('studyLang') || "Almanca";
@@ -60,12 +59,15 @@ document.addEventListener('DOMContentLoaded', () => {
     window.__app = {
         getVault: () => vault,
         getLangVault: () => vault.filter(sameLang),
+        testKey: async (key) => { const models = U.isGroq(key) ? GROQ_MODELS : modelOrder(); let r; for (const m of models) { r = await askModel(key, m, 'Yalnızca "tamam" yaz.', false); if (['ok', 'key', 'net'].includes(r.state)) break; } return r.state; },
         ai: (cacheKey, prompt, expectJson) => callGemini(cacheKey, prompt, expectJson),
         md: (t) => formatTextToHTML(t),
         setKeys: (raw) => {
-            localStorage.setItem('gemini_api_keys', raw);
-            API_KEYS = raw.split(',').map(k => k.trim()).filter(Boolean); currentKeyIndex = 0;
-            document.getElementById('api-key-input').value = raw;
+            API_KEYS = U.parseKeys(raw); deadKeys.clear(); Object.keys(resting).forEach(k => delete resting[k]);
+            const joined = API_KEYS.join(',');
+            localStorage.setItem('gemini_api_keys', joined);
+            document.getElementById('api-key-input').value = joined;
+            document.getElementById('key-summary').textContent = U.keySummary(API_KEYS);
             return API_KEYS.length;
         },
         setStudyLang: (l) => { studyLang = l; localStorage.setItem('studyLang', l); document.getElementById('study-language').value = l; },
@@ -165,9 +167,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- AYARLAR VE GELİŞMİŞ HAFIZA SİLİCİ ---
     document.getElementById('btn-save-key').addEventListener('click', () => {
         const keysInput = document.getElementById('api-key-input').value.trim();
-        if (keysInput) { const n = window.__app.setKeys(keysInput); alert(n > 1 ? `${n} anahtar kaydedildi.` : 'Anahtar kaydedildi.'); }
+        if (keysInput) { const n = window.__app.setKeys(keysInput); alert(n ? U.keySummary() + '.' : 'Geçerli anahtar bulunamadı.'); }
     });
     if (rawKeys) document.getElementById('api-key-input').value = rawKeys;
+    document.getElementById('key-summary').textContent = U.keySummary(API_KEYS);
 
     document.getElementById('native-language').addEventListener('change', (e) => { nativeLang = e.target.value; localStorage.setItem('nativeLang', nativeLang); });
     document.getElementById('study-language').addEventListener('change', (e) => { studyLang = e.target.value; localStorage.setItem('studyLang', studyLang); renderStoryList(); if (window.renderPool) window.renderPool(); if (window.renderToday) window.renderToday(); });
@@ -254,39 +257,67 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    // Groq: yalnızca Gemini tarafı tükenince devreye girer
+    const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
+    const resting = {};          // "anahtar|model" -> yeniden denenebileceği an
+    const deadKeys = new Set();  // bu oturumda geçersiz çıkan anahtarlar
+    let toldGroq = false;
+
+    // Tek anahtar + tek model denemesi. state: ok, quota, key, net, empty, fail
+    async function askModel(key, model, prompt, expectJson) {
+        const groq = U.isGroq(key);
+        let res, data;
+        try {
+            res = groq
+                ? await fetch('https://api.groq.com/openai/v1/chat/completions', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key }, body: JSON.stringify({ model: model, messages: [{ role: 'user', content: prompt }], reasoning_effort: 'low' }) })
+                : await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], ...(expectJson ? { generationConfig: { responseMimeType: 'application/json' } } : {}) }) });
+        } catch (e) { return { state: 'net' }; }
+        try { data = await res.json(); } catch (e) { return { state: 'fail', msg: 'HTTP ' + res.status }; }
+        if (data.error || !res.ok) {
+            const msg = String((data.error && data.error.message) || 'HTTP ' + res.status), all = JSON.stringify(data.error || '');
+            if (res.status === 429 || /quota|rate limit/i.test(msg)) return { state: 'quota', msg, wait: /per ?day|\bTPD\b|\bRPD\b/i.test(all) ? 36e5 : 6e4 };
+            if (res.status === 401 || /api key/i.test(msg)) return { state: 'key', msg };
+            return { state: 'fail', msg };
+        }
+        const text = groq
+            ? (((data.choices || [])[0] || {}).message || {}).content || ''
+            : ((((data.candidates || [])[0] || {}).content || {}).parts || []).filter(p => p.text && !p.thought).map(p => p.text).join('');
+        if (!text.trim() || (expectJson && !U.parseJson(text))) return { state: 'empty' };
+        return { state: 'ok', text };
+    }
+
+    // Sıra: Gemini modelleri ve anahtarları, ardından Groq modelleri ve anahtarları
     async function callGemini(cacheKey, prompt, expectJson = false) {
         if (cacheKey && aiCache[cacheKey]) return aiCache[cacheKey];
         if (API_KEYS.length === 0) { alert("Yapay zeka için önce Ayarlar'dan API anahtarını ekle."); return null; }
+        if (!navigator.onLine) { alert("İnternet bağlantısı yok."); return null; }
 
-        const payload = { contents: [{ parts: [{ text: prompt }] }] };
-        if (expectJson) payload.generationConfig = { responseMimeType: "application/json" };
-        let problem = "";
+        const pairs = (keys, models) => models.flatMap(m => keys.map(k => [k, m]));
+        const plan = [...pairs(API_KEYS.filter(k => !U.isGroq(k)), modelOrder()), ...pairs(API_KEYS.filter(U.isGroq), GROQ_MODELS)];
+        const ready = plan.filter(([k, m]) => !deadKeys.has(k) && !(resting[k + '|' + m] > Date.now()));
+        const seen = {}, skipModel = new Set(), downSide = new Set();
+        let lastMsg = "";
 
-        for (const model of modelOrder()) {
-            for (let k = 0; k < API_KEYS.length; k++) {
-                let data;
-                try {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': API_KEYS[currentKeyIndex] }, body: JSON.stringify(payload) });
-                    data = await response.json();
-                } catch (error) { return null; }
-
-                if (data.error) {
-                    const code = data.error.code, msg = String(data.error.message || "");
-                    if (code === 429 || /quota/i.test(msg)) { problem = "quota"; currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length; continue; }
-                    if (code === 401 || code === 403 || /api key/i.test(msg)) { problem = "key"; currentKeyIndex = (currentKeyIndex + 1) % API_KEYS.length; continue; }
-                    problem = msg; break; // model yok ya da yoğun: sıradaki modele geç
-                }
-                const parts = data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
-                const resultText = parts ? parts.filter(p => p.text && !p.thought).map(p => p.text).join('') : "";
-                if (resultText) { storeCache(cacheKey, resultText); return resultText; }
-                problem = "empty"; break;
+        for (const [key, model] of (ready.length ? ready : plan)) {
+            const groq = U.isGroq(key);
+            if (skipModel.has(model) || downSide.has(groq) || (deadKeys.has(key) && ready.length)) continue;
+            const r = await askModel(key, model, prompt, expectJson);
+            if (r.state === 'ok') {
+                deadKeys.delete(key); delete resting[key + '|' + model];
+                if (groq && !toldGroq && API_KEYS.some(k => !U.isGroq(k))) { toldGroq = true; alert("Gemini şu an yanıt vermiyor, Groq ile devam ediliyor."); }
+                storeCache(cacheKey, r.text); return r.text;
             }
-            if (problem === "key") break;
+            seen[r.state] = true;
+            if (r.state === 'quota') resting[key + '|' + model] = Date.now() + r.wait;
+            else if (r.state === 'key') deadKeys.add(key);
+            else if (r.state === 'net') downSide.add(groq);
+            else { skipModel.add(model); if (r.msg) lastMsg = r.msg; } // model kapalı, yoğun ya da boş yanıt
         }
-        alert(problem === "quota" ? "Günlük ücretsiz kotan doldu. Yarın yenilenir ya da Ayarlar'dan ikinci bir anahtar ekleyebilirsin."
-            : problem === "key" ? "API anahtarı kabul edilmedi. Ayarlar'dan anahtarını kontrol et."
-            : problem === "empty" ? "Yapay zeka bu isteğe yanıt vermedi. Farklı bir ifadeyle dene."
-            : "Yapay zeka şu an yanıt vermiyor: " + problem);
+        alert(seen.quota || (!Object.keys(seen).length) ? "Bütün anahtarlarının kotası dolu. Biraz sonra tekrar dene ya da Ayarlar'dan yeni anahtar ekle."
+            : seen.net ? "Bağlantı kurulamadı. Tekrar dene."
+            : seen.key && !lastMsg && !seen.empty ? "API anahtarların kabul edilmedi. Ayarlar'da “Anahtarları dene”ye bas."
+            : lastMsg ? "Yapay zeka şu an yanıt vermiyor: " + lastMsg
+            : "Yapay zeka bu isteğe yanıt vermedi. Farklı bir ifadeyle dene.");
         return null;
     }
 
@@ -1109,7 +1140,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             localStorage.setItem('dil_notes', JSON.stringify(importedData.notesVault || []));
                             localStorage.setItem('dil_study_sessions', JSON.stringify(importedData.studySessionsVault || []));
                             if (importedData.settings) {
-                                if (importedData.settings.apiKeys) localStorage.setItem('gemini_api_keys', importedData.settings.apiKeys);
+                                if (importedData.settings.apiKeys) window.__app.setKeys([...API_KEYS, ...U.parseKeys(importedData.settings.apiKeys)].join(','));
                                 localStorage.setItem('nativeLang', importedData.settings.nativeLang || "Türkçe");
                                 localStorage.setItem('studyLang', importedData.settings.studyLang || "Almanca");
                                 localStorage.setItem('dil_theme_class', importedData.settings.theme || "");

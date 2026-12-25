@@ -24,11 +24,10 @@
   let pending = 0;
   const origFetch = window.fetch.bind(window);
   window.fetch = async (url, opt) => {
-    if (!String(url).includes('generativelanguage.googleapis.com')) return origFetch(url, opt);
+    if (!/generativelanguage\.googleapis\.com|api\.groq\.com/.test(String(url))) return origFetch(url, opt);
     if (!navigator.onLine) { toast('İnternet bağlantısı yok.'); throw new Error('offline'); }
     pending++; bar.classList.add('on');
     try { return await origFetch(url, opt); }
-    catch (e) { toast('Bağlantı kurulamadı. Tekrar dene.'); throw e; }
     finally { if (--pending <= 0) { pending = 0; bar.classList.remove('on'); } }
   };
   const net = () => { off.style.display = navigator.onLine ? 'none' : 'block'; };

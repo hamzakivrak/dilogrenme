@@ -11,11 +11,11 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
     <meta name="theme-color" content="#1b212c">
-    <link rel="stylesheet" href="vendor/icons.css?v=30">
-    <link rel="stylesheet" href="style.css?v=30">
+    <link rel="stylesheet" href="vendor/icons.css?v=31">
+    <link rel="stylesheet" href="style.css?v=31">
 </head>
 <body>
-    <script src="core.js?v=30"></script>
+    <script src="core.js?v=31"></script>
     <div id="selection-tooltip" class="selection-tooltip hidden"></div>
 
     <main id="app-content">
@@ -95,9 +95,12 @@
             </div>
             <h3 class="sub">Yapay zeka</h3>
             <div class="panel">
-                <label class="label" for="api-key-input">Gemini API anahtarı</label>
-                <input type="password" id="api-key-input" class="field" placeholder="Birden fazlaysa virgülle ayır" autocomplete="off">
-                <div class="row2"><button id="btn-test-key" class="btn ghost">Anahtarı dene</button><button id="btn-save-key" class="btn primary">Kaydet</button></div>
+                <label class="label" for="api-key-input">API anahtarları (Gemini ve Groq)</label>
+                <input type="password" id="api-key-input" class="field" placeholder="AIza… veya gsk_…" autocomplete="off">
+                <div class="row2"><button id="btn-test-key" class="btn ghost">Anahtarları dene</button><button id="btn-save-key" class="btn primary">Kaydet</button></div>
+                <button id="btn-key-file" class="btn ghost wide"><i class="fa-solid fa-file-arrow-up"></i> Txt dosyasından yükle</button>
+                <div class="bar2 keyline"><span id="key-summary" class="muted small"></span><button id="btn-key-clear" class="linkbtn danger">Sil</button></div>
+                <p class="muted small">Önce Gemini kullanılır. Bir anahtarın kotası dolunca sıradakine, Gemini tümüyle bitince Groq'a geçilir.</p>
                 <label class="label" for="model-select">Yanıt kalitesi</label>
                 <select id="model-select" class="field"><option value="">Hızlı (günlük kullanım)</option><option value="gemini-3.8-flash">Ayrıntılı (kotayı çabuk bitirir)</option></select>
             </div>
@@ -175,10 +178,10 @@
         <div class="row2"><button id="btn-cancel-note" class="btn ghost">Vazgeç</button><button id="btn-save-note-confirm" class="btn primary">Kaydet</button></div>
     </div></div>
 
-    <script src="app.js?v=30"></script>
-    <script src="extras.js?v=30"></script>
-    <script src="study.js?v=30"></script>
-    <script src="pro.js?v=30"></script>
+    <script src="app.js?v=31"></script>
+    <script src="extras.js?v=31"></script>
+    <script src="study.js?v=31"></script>
+    <script src="pro.js?v=31"></script>
     <script>
       if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
     </script>

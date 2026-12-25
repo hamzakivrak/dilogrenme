@@ -322,7 +322,8 @@
       s.q('[data-y]').onclick = async e => { e.currentTarget.disabled = true; await loadPack(lv); three(); }; s.q('[data-n]').onclick = three;
     }
     function three() {
-      step(3, '<h2>Yapay zekayı bağla</h2><p class="muted">Hikaye, konuşma ve yazma düzeltmesi Google Gemini ile çalışır. Ücretsiz kotası vardır. İstersen sonra da ekleyebilirsin.</p><ol class="steps"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> sayfasını aç</li><li>“Create API key” ile anahtar oluştur ve kopyala</li><li>Buraya yapıştır</li></ol><input class="field" type="password" autocomplete="off" placeholder="API anahtarı" value="' + esc(LS.getItem('gemini_api_keys') || '') + '"><p class="muted small">Anahtar yalnızca bu cihazda durur, yedeğe yazılmaz.</p><button class="btn primary wide" data-y>Başla</button>');
+      step(3, '<h2>Yapay zekayı bağla</h2><p class="muted">Hikaye, konuşma ve yazma düzeltmesi Google Gemini ile çalışır. Ücretsiz kotası vardır. İstersen sonra da ekleyebilirsin.</p><ol class="steps"><li><a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">Google AI Studio</a> sayfasını aç</li><li>“Create API key” ile anahtar oluştur ve kopyala</li><li>Buraya yapıştır</li></ol><input class="field" type="password" autocomplete="off" placeholder="API anahtarı" value="' + esc(LS.getItem('gemini_api_keys') || '') + '"><p class="muted small">Anahtar yalnızca bu cihazda durur, yedeğe yazılmaz.</p><button class="btn primary wide" data-y>Başla</button><button class="linkbtn" data-file>Anahtarları txt dosyasından yükle</button>');
+      s.q('[data-file]').onclick = () => U.keyFile(() => s.close());
       s.q('[data-y]').onclick = () => { const k = s.q('input').value.trim(); if (k) app().setKeys(k); s.close(); };
     }
   }
@@ -350,9 +351,15 @@
     // Ayarlar
     $('pro-s-goals').onclick = goalsSheet; $('pro-s-packs').onclick = packSheet; $('pro-s-anki').onclick = exportAnki; $('pro-s-intro').onclick = onboarding;
     $('model-select').value = LS.getItem('dil_model') || ''; $('model-select').onchange = e => LS.setItem('dil_model', e.target.value);
+    $('btn-key-file').onclick = () => U.keyFile();
+    $('btn-key-clear').onclick = async () => { if (await U.ask('Bu cihazda kayıtlı bütün API anahtarları silinecek.', { title: 'Anahtarları sil?', yes: 'Sil', danger: true })) { app().setKeys(''); say('Anahtarlar silindi.'); } };
     $('btn-test-key').onclick = async e => {
-      const k = $('api-key-input').value.trim(), b = e.currentTarget; if (!k) { say('Önce anahtarını yapıştır.'); return; }
-      app().setKeys(k); b.disabled = true; const r = await app().ai(null, 'Yalnızca "tamam" yaz.', false); b.disabled = false; if (r) say('Anahtar çalışıyor ve kaydedildi.');
+      const b = e.currentTarget, typed = $('api-key-input').value.trim(); if (!typed) { say('Önce anahtar yapıştır ya da txt dosyası yükle.'); return; }
+      app().setKeys(typed); const keys = U.storedKeys();
+      const s = sheet('Anahtar denetimi', '<div class="rows">' + keys.map(k => '<div class="rowitem"><div><b>' + (U.isGroq(k) ? 'Groq' : 'Gemini') + '</b><span>Son dört hanesi ' + esc(k.slice(-4)) + '</span></div><span class="muted small" data-st>Bekliyor</span></div>').join('') + '</div>');
+      const st = s.all('[data-st]'); b.disabled = true;
+      for (let n = 0; n < keys.length && s.open(); n++) { st[n].textContent = 'Deneniyor'; st[n].textContent = { ok: 'Çalışıyor', quota: 'Kotası dolu', key: 'Geçersiz', net: 'Bağlanamadı' }[await app().testKey(keys[n])] || 'Yanıt vermedi'; }
+      b.disabled = false;
     };
     ['drawer-chat-input', 'btn-drawer-send'].reduce((i, b) => { $(i).addEventListener('keydown', e => { if (e.key === 'Enter') $(b).click(); }); });
     refresh();
